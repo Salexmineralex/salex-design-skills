@@ -1,0 +1,3 @@
+Miss distance holds at 1440 and 375: "212 m" in sodium Futura fills the first screen, the caption now sits on one line at 1440, the action is under it. A type poster with no picture, then a flat-banded table with burn calls in yellow, then a one-field sign-up. On the phone the table reflows into label and value blocks instead of scrolling sideways.
+Weak: the huge-number hero is itself a fashionable move; here it is the honest picture of the danger, but it is a known trick. The table is dense for 3am.
+Judge (different model, blind): remembered "212 metres"; said the oversized number is "a fashionable AI-design move". Named the caption wrap as an excuse against D6; fixed. No design fail; kept.

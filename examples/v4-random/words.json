@@ -1,0 +1,16 @@
+{
+  "source": "https://random-word-api.herokuapp.com/word?number=9",
+  "fetched": "2026-11-15",
+  "raw": ["cellules", "unsystematic", "monopropellant", "cytasters", "orbiters", "symphyses", "detours", "waitstaffs", "macrurans"],
+  "split": "first three ecommerce, next three saas, last three app, in the order the API returned them",
+  "ecommerce": ["cellules", "unsystematic", "monopropellant"],
+  "saas": ["cytasters", "orbiters", "symphyses"],
+  "app": ["detours", "waitstaffs", "macrurans"],
+  "notes": {
+    "cellule": "a small cell; read here as one cell of an aluminium honeycomb core",
+    "monopropellant": "a rocket fuel that needs no separate oxidiser, such as hydrazine",
+    "cytaster": "the star-shaped ray pattern around a centrosome during cell division",
+    "symphysis": "a place where two things grow together, as two bones at a joint; read here as two orbits meeting",
+    "macruran": "a long-tailed decapod: lobster, langoustine, crayfish"
+  }
+}

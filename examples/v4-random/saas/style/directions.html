@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Directions — Symphysis</title>
+  <style>
+    body { margin: 0; background: #05081a; color: #f2f4fb; font: 500 16px/1.4 Futura, sans-serif; padding: 16px; }
+    main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    article { background: #161d3d; padding: 12px; }
+    h2 { margin: 0 0 4px; font-size: 20px; }
+    .sketch { height: 360px; display: flex; flex-direction: column; overflow: hidden; border: 2px solid #9aa6cf; background: #0b1026; }
+    .note { font-size: 15px; margin: 8px 0 0; color: #c9d0ea; }
+    .picked { outline: 6px solid #ffb627; }
+    /* Miss distance: type poster then table */
+    .miss .num { font: 700 120px/0.85 Futura, sans-serif; color: #ffb627; padding: 8px; }
+    .miss .cap { padding: 0 8px; font-size: 14px; }
+    .miss .rows { margin-top: auto; padding: 8px; }
+    .miss .rows i { display: block; height: 16px; margin-bottom: 4px; background: #161d3d; }
+    .miss .rows i:nth-child(even) { background: transparent; border-bottom: 2px solid #161d3d; }
+    /* Ray chart */
+    .ray { align-items: center; justify-content: center; }
+    .ray b { width: 220px; height: 220px; border-radius: 50%; background: repeating-conic-gradient(#9aa6cf 0 2deg, transparent 2deg 20deg); }
+    /* Logbook */
+    .log { padding: 8px; font-size: 14px; color: #9aa6cf; }
+    @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <article class="picked">
+      <h2>Miss distance (picked)</h2>
+      <div class="sketch miss">
+        <div class="num">212 m</div>
+        <div class="cap">SAT-07 and a fragment, Thursday 03:14 UTC</div>
+        <div class="rows"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <p class="note">Layout: type poster, then the table of the next six, then a one-field sign-up. Signature: the number at 400px in sodium yellow. Differs from all earlier samples in layout (no picture column) and from Cusp, its nearest, in material and temperature.</p>
+    </article>
+    <article>
+      <h2>Ray chart</h2>
+      <div class="sketch ray"><b></b></div>
+      <p class="note">Layout: a full-bleed radial chart of close approaches around one satellite, the cytaster. Rejected: it needs a legend to read at 3am, and it breaks the owner's type-only answer.</p>
+    </article>
+    <article>
+      <h2>Logbook</h2>
+      <div class="sketch log"><p>03:14 SAT-07 / fragment 212 m burn</p><p>11:52 SAT-03 / stage 1.4 km watch</p><p>00:07 SAT-11 / SAT-12 3.8 km watch</p></div>
+      <p class="note">Layout: index of log lines. Rejected: calm enough to sleep through, and small type with no picture is the document default.</p>
+    </article>
+  </main>
+</body>
+</html>

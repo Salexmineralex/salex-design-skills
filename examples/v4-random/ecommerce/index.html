@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cellule — crushed honeycomb from a tank panel</title>
+  <style>
+    :root {
+      --color-ground: #e9ecee;
+      --color-tray: #dde2e5;
+      --color-ink: #1b2126;
+      --color-note: #4f5a62;
+      --color-alu: #b9c1c7;
+      --color-wall: #7d8890;
+      --color-kapton: #8a4a12;
+      --font-display: Didot, "Bodoni 72", serif;
+      --font-text: Charter, Georgia, serif;
+      --text-body: 18px;
+      --text-label: 24px;
+      --text-head: 40px;
+      --text-name-phone: 64px;
+      --text-name: 112px;
+      --space-1: 8px;
+      --space-2: 16px;
+      --space-3: 24px;
+      --space-4: 40px;
+      --space-5: 64px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--color-ground); color: var(--color-ink); font: var(--text-body)/1.5 var(--font-text); }
+    a { color: var(--color-ink); }
+    a:focus-visible { outline: 3px solid var(--color-kapton); outline-offset: 3px; }
+    .bar { display: flex; justify-content: space-between; align-items: center; padding: var(--space-2) var(--space-4); }
+    .bar a { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+    .mark { font-family: var(--font-display); font-size: var(--text-label); }
+    .stage { background: var(--color-tray); padding: var(--space-3) var(--space-4) var(--space-4); text-align: center; }
+    .lot { color: var(--color-note); margin: 0; }
+    h1 { font-family: var(--font-display); font-size: var(--text-name); font-weight: 400; line-height: 1; margin: 0 0 var(--space-2); letter-spacing: -0.01em; }
+    .piece { display: block; width: 100%; max-width: 800px; height: auto; margin: 0 auto; }
+    .take { display: flex; justify-content: center; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-3); }
+    .take p { margin: 0; color: var(--color-note); }
+    .price { font-family: var(--font-display); font-size: var(--text-head); line-height: 1; }
+    .reserve { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-3); background: var(--color-ink); color: var(--color-ground); text-decoration: none; font-weight: 700; }
+    main { padding: 0 var(--space-4); max-width: 1200px; margin: 0 auto; }
+    h2 { font-family: var(--font-display); font-size: var(--text-head); font-weight: 400; line-height: 1.1; margin: var(--space-5) 0 var(--space-2); }
+    .intro { max-width: 34em; margin: 0 0 var(--space-4); }
+    .index { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4) var(--space-3); }
+    .index li { border-top: 3px solid var(--color-ink); padding-top: var(--space-2); }
+    .index svg { display: block; width: 100%; height: auto; background: var(--color-tray); }
+    h3 { font-family: var(--font-display); font-size: var(--text-label); font-weight: 400; margin: var(--space-2) 0 var(--space-1); }
+    dl { display: grid; grid-template-columns: auto 1fr; gap: 0 var(--space-2); margin: 0 0 var(--space-1); }
+    dt { color: var(--color-note); }
+    dd { margin: 0; }
+    .index a { display: inline-flex; align-items: center; min-height: 44px; }
+    table { border-collapse: collapse; width: 100%; max-width: 880px; }
+    th, td { text-align: left; padding: var(--space-1) var(--space-2) var(--space-1) 0; border-bottom: 2px solid var(--color-alu); vertical-align: top; }
+    th { color: var(--color-note); font-weight: 400; }
+    footer { padding: var(--space-5) var(--space-4) var(--space-4); color: var(--color-note); }
+    footer p { margin: 0; max-width: 34em; }
+    @media (max-width: 800px) {
+      .bar, .stage, main, footer { padding-left: var(--space-2); padding-right: var(--space-2); }
+      h1 { font-size: var(--text-name-phone); }
+      .index { grid-template-columns: 1fr; }
+      th, td { padding-right: var(--space-1); }
+    }
+  </style>
+</head>
+<body data-landing>
+  <header class="bar">
+    <a class="mark" href="#piece-1">Cellule</a>
+    <a href="#index">Six pieces</a>
+  </header>
+
+  <section class="stage" id="piece-1">
+    <p class="lot">Piece 1 of 6, from panel B-3</p>
+    <h1>Cellule</h1>
+    <svg class="piece" viewBox="0 0 800 560" role="img" aria-label="Piece 1: an irregular offcut of aluminium honeycomb, sixty-three cells, crushed at the lower right corner, a strip of amber tape on the top edge">
+      <defs>
+        <pattern id="hex" width="30" height="52" patternUnits="userSpaceOnUse">
+          <path d="M15 0L30 8.66V25.98L15 34.64L0 25.98V8.66Z M15 34.64V52" fill="none" stroke="#7d8890" stroke-width="2"/>
+        </pattern>
+        <pattern id="hex-s" width="10" height="17.32" patternUnits="userSpaceOnUse">
+          <path d="M5 0L10 2.887V8.66L5 11.547L0 8.66V2.887Z M5 11.547V17.32" fill="none" stroke="#7d8890" stroke-width="0.8"/>
+        </pattern>
+        <clipPath id="cut-1"><polygon points="70,110 500,52 742,170 706,470 402,522 96,436"/></clipPath>
+      </defs>
+      <g clip-path="url(#cut-1)">
+        <rect width="800" height="560" fill="#b9c1c7"/>
+        <rect width="800" height="560" fill="url(#hex)"/>
+      </g>
+      <g fill="#7d8890" stroke="#1b2126" stroke-width="2">
+        <polygon points="598,392 628,378 652,396 646,428 616,440 594,420"/>
+        <polygon points="652,396 684,388 702,410 690,440 660,446 646,428"/>
+        <polygon points="616,440 646,428 660,446 652,474 622,486 606,462"/>
+        <polygon points="660,446 690,440 700,462 682,480 652,474"/>
+        <polygon points="96,436 140,402 168,430 150,460 110,448"/>
+      </g>
+      <polygon points="120,103 330,75 333,95 123,123" fill="#8a4a12"/>
+      <polygon points="70,110 500,52 742,170 706,470 402,522 96,436" fill="none" stroke="#1b2126" stroke-width="3"/>
+    </svg>
+    <div class="take">
+      <p>63 cells, crushed at one corner, 340 g</p>
+      <span class="price">€180</span>
+      <a class="reserve" href="#piece-1">Reserve piece 1</a>
+    </div>
+  </section>
+
+  <main>
+    <h2 id="index">Six pieces, no two crushed alike</h2>
+    <p class="intro">The panel came out in one afternoon and broke where it was gripped. Piece 1 is above; these are the other five. Count the cells: that is how you know which piece is yours.</p>
+    <ol class="index">
+      <li>
+        <svg viewBox="0 0 200 140" role="img" aria-label="Piece 2, a six-sided offcut crushed at the right">
+          <clipPath id="cut-2"><polygon points="12,30 120,12 188,46 176,118 92,130 20,104"/></clipPath>
+          <g clip-path="url(#cut-2)"><rect width="200" height="140" fill="#b9c1c7"/><rect width="200" height="140" fill="url(#hex-s)"/></g>
+          <polygon points="150,96 168,90 176,104 166,116 150,112" fill="#7d8890" stroke="#1b2126"/>
+          <polygon points="12,30 120,12 188,46 176,118 92,130 20,104" fill="none" stroke="#1b2126" stroke-width="2"/>
+        </svg>
+        <h3>Piece 2</h3>
+        <dl><dt>Cells</dt><dd>41</dd><dt>Crush</dt><dd>right edge</dd><dt>Weight</dt><dd>212 g</dd><dt>Price</dt><dd>€140</dd></dl>
+        <a href="#index">Reserve piece 2</a>
+      </li>
+      <li>
+        <svg viewBox="0 0 200 140" role="img" aria-label="Piece 3, a rectangle crushed at the lower left">
+          <clipPath id="cut-3"><polygon points="20,18 180,24 172,122 28,116"/></clipPath>
+          <g clip-path="url(#cut-3)"><rect width="200" height="140" fill="#b9c1c7"/><rect width="200" height="140" fill="url(#hex-s)"/></g>
+          <polygon points="24,90 46,84 54,100 40,114 26,108" fill="#7d8890" stroke="#1b2126"/>
+          <polygon points="46,84 62,92 54,100" fill="#7d8890" stroke="#1b2126"/>
+          <polygon points="20,18 180,24 172,122 28,116" fill="none" stroke="#1b2126" stroke-width="2"/>
+        </svg>
+        <h3>Piece 3</h3>
+        <dl><dt>Cells</dt><dd>58</dd><dt>Crush</dt><dd>lower left, folded</dd><dt>Weight</dt><dd>290 g</dd><dt>Price</dt><dd>€160</dd></dl>
+        <a href="#index">Reserve piece 3</a>
+      </li>
+      <li>
+        <svg viewBox="0 0 200 140" role="img" aria-label="Piece 4, a diamond crushed at the top point">
+          <clipPath id="cut-4"><polygon points="100,8 188,70 100,132 12,70"/></clipPath>
+          <g clip-path="url(#cut-4)"><rect width="200" height="140" fill="#b9c1c7"/><rect width="200" height="140" fill="url(#hex-s)"/></g>
+          <polygon points="100,8 120,22 112,40 92,36 86,20" fill="#7d8890" stroke="#1b2126"/>
+          <polygon points="100,8 188,70 100,132 12,70" fill="none" stroke="#1b2126" stroke-width="2"/>
+        </svg>
+        <h3>Piece 4</h3>
+        <dl><dt>Cells</dt><dd>36</dd><dt>Crush</dt><dd>top point</dd><dt>Weight</dt><dd>180 g</dd><dt>Price</dt><dd>€120</dd></dl>
+        <a href="#index">Reserve piece 4</a>
+      </li>
+      <li>
+        <svg viewBox="0 0 200 140" role="img" aria-label="Piece 5, a long offcut crushed in two places">
+          <clipPath id="cut-5"><polygon points="10,40 70,14 150,20 192,64 160,126 40,120"/></clipPath>
+          <g clip-path="url(#cut-5)"><rect width="200" height="140" fill="#b9c1c7"/><rect width="200" height="140" fill="url(#hex-s)"/></g>
+          <polygon points="120,96 150,92 160,110 140,124 118,116" fill="#7d8890" stroke="#1b2126"/>
+          <polygon points="70,60 88,56 94,72 80,80 66,74" fill="#7d8890" stroke="#1b2126"/>
+          <polygon points="10,40 70,14 150,20 192,64 160,126 40,120" fill="none" stroke="#1b2126" stroke-width="2"/>
+        </svg>
+        <h3>Piece 5</h3>
+        <dl><dt>Cells</dt><dd>66</dd><dt>Crush</dt><dd>centre and lower edge</dd><dt>Weight</dt><dd>355 g</dd><dt>Price</dt><dd>€190</dd></dl>
+        <a href="#index">Reserve piece 5</a>
+      </li>
+      <li>
+        <svg viewBox="0 0 200 140" role="img" aria-label="Piece 6, a hexagon of hexagons crushed at the left point">
+          <clipPath id="cut-6"><polygon points="30,12 170,12 190,70 170,128 30,128 10,70"/></clipPath>
+          <g clip-path="url(#cut-6)"><rect width="200" height="140" fill="#b9c1c7"/><rect width="200" height="140" fill="url(#hex-s)"/></g>
+          <polygon points="10,70 30,62 40,78 30,96 14,90" fill="#7d8890" stroke="#1b2126"/>
+          <polygon points="30,12 170,12 190,70 170,128 30,128 10,70" fill="none" stroke="#1b2126" stroke-width="2"/>
+        </svg>
+        <h3>Piece 6</h3>
+        <dl><dt>Cells</dt><dd>72</dd><dt>Crush</dt><dd>left point</dd><dt>Weight</dt><dd>390 g</dd><dt>Price</dt><dd>€200</dd></dl>
+        <a href="#index">Reserve piece 6</a>
+      </li>
+    </ol>
+
+    <h2>Where the panels came from</h2>
+    <table>
+      <tr><th>Panel</th><th>Bay</th><th>Beside</th><th>Out</th></tr>
+      <tr><td>B-3</td><td>thruster bay, aft</td><td>a hydrazine tank</td><td>2025</td></tr>
+      <tr><td>B-4</td><td>thruster bay, aft</td><td>the same tank</td><td>2025</td></tr>
+    </table>
+  </main>
+
+  <footer>
+    <p>Bay and panel names are invented for this sample. The cells are drawn, cleaner than the metal.</p>
+  </footer>
+</body>
+</html>
