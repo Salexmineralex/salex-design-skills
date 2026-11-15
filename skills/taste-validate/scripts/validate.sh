@@ -372,7 +372,7 @@ const measure = () => {
     const cols = [...el.children].filter((k) => seen(k) && k.getBoundingClientRect().width >= vw * 0.3);
     if (cols.length !== 2) continue;
     const [a, b] = cols.map((k) => k.getBoundingClientRect());
-    if (Math.abs(a.top - b.top) < 160 && (a.right <= b.left + 4 || b.right <= a.left + 4)) { split = true; break; }
+    if (a.top < b.bottom && b.top < a.bottom && (a.right <= b.left + 4 || b.right <= a.left + 4)) { split = true; break; }
   }
 
   // Below the hero: does anything show the product, a proof or a detail, or is it only
