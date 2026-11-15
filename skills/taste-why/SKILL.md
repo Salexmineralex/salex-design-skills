@@ -55,7 +55,7 @@ The one named move the page must show. Hierarchy: what is loud, what is quiet, a
 ```
 ~~~
 
-Cover what someone needs in order to build: type, color by role, space and density, shape and depth, imagery, motion, voice, and how each component looks in all its states (hover, focus, active, disabled, loading, error). Group small choices into one decision when they share one reason. Check color pairs with `scripts/contrast.py`. Tokens come last and are mechanical: each one names its decision.
+Cover what someone needs in order to build: type, color by role, space and density, shape and depth, imagery, motion, voice, and how each component looks in all its states (hover, focus, active, disabled, loading, error). **One decision is titled Layout:** the composition the direction named (full-bleed picture, type poster, stacked story, split, index, product stage), what sits below the hero, and why. A split hero is a pattern like a card grid: it is allowed when the Layout decision says why. Group small choices into one decision when they share one reason. Check color pairs with `scripts/contrast.py`. Tokens come last and are mechanical: each one names its decision.
 
 **44px is a floor for tapping, not a look.** Actions share height with the row they sit in. Isolated fat pills in a sparse header are chrome, not a system.
 
@@ -131,6 +131,8 @@ Re-read the decisions as a stranger looking at a page that does not exist yet. *
 - The layout is the default for this product type, and the brief did not ask for that default.
 - The page would be the shared document default — warm off-white or beige paper, monospace-led type, hairline rules, small body text, no imagery — and no owner answer asks for that cluster. An assumption does not clear it.
 - It is a landing whose signature has no dominant element (large type, image, product or illustration) taking at least a fifth of the first viewport. Small text and empty space read as a document.
+- Below the hero there is nothing but headings and paragraphs. A landing shows the product, a proof or a detail after the hero too: a picture, a drawing, a table, a spec list or a form.
+- The Layout is the skeleton two or more projects in the repo already use (wordmark, two-column hero, two prose sections), and no owner answer asks for it.
 
 ## Asking the user
 
@@ -140,6 +142,6 @@ If you somehow still need a fact, mark the decision `Reviewed: unresolved` and s
 
 ## Finished means
 
-`python3 <skill folder>/scripts/why-lint.py STYLE.md` passes. It checks the form: sections in order (Idea, Principles, Signature, Decisions, Tokens), every field present, no fashion words in a Why, no inherit-only Why unless Source is brand, nothing unresolved, `Reviewed` exactly `kept` or `kept (Qn)` with Qn recorded, no more than six questions, every token tracing to a decision. Passing doesn’t make the reasons good. The lint also rejects the shared document default unless an owner answer asks for it, and a decision kept on “I don’t know, you decide”. The reviewer tests the argument before anything exists; the Look pass tests whether a page from this file would be designed, including a landing hero; only someone looking at the result can tell whether it shows.
+`python3 <skill folder>/scripts/why-lint.py STYLE.md` passes. It checks the form: sections in order (Idea, Principles, Signature, Decisions, Tokens), every field present, no fashion words in a Why, no inherit-only Why unless Source is brand, nothing unresolved, `Reviewed` exactly `kept` or `kept (Qn)` with Qn recorded, no more than six questions, every token tracing to a decision, one decision titled Layout. Passing doesn’t make the reasons good. The lint also rejects four or more traits of the shared document default unless an owner answer asks for them, and a decision kept on “I don’t know, you decide”. The reviewer tests the argument before anything exists; the Look pass tests whether a page from this file would be designed, including a landing hero; only someone looking at the result can tell whether it shows.
 
 Read it once as a stranger. Could you build from this without asking anything? Fix what you’d have to ask.

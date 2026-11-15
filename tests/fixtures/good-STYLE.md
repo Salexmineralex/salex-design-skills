@@ -31,6 +31,15 @@ A bookish serif on warm paper, like a printed almanac, with one coral action the
 - **Source:** brief
 - **Reviewed:** kept
 
+### D3. Layout: one column in almanac order
+- **Decision:** a single column, headline, then the action, then the harbor picture, then the note, at every width.
+- **Why:** a skipper reads an almanac top to bottom with one thumb, so one column keeps the order the same on deck and at the desk.
+- **Instead of:** a split hero, which reorders itself on a phone and hides the action under the picture.
+- **Breaks if removed:** the reading order changes between the phone and the desk.
+- **Trade-off:** wide screens carry empty space to the right.
+- **Source:** brief
+- **Reviewed:** kept
+
 ## Tokens
 ```css
 :root {

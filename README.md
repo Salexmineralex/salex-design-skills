@@ -21,10 +21,10 @@ Needs Python 3 and Node (the screenshot helper uses Playwright, which downloads 
 **The order:** document first, design second. Nothing gets built until `STYLE.md` is finished, because a reason written after the design is an excuse.
 
 1. **Your idea** (`/taste-brief`): short, with its tension. If the idea is thin, it stops and asks in one batch of at most five. The batch includes type character (rendered samples, never “which font”), color vibe, imagery and what you would hate to see, when you have not already said. Each question accepts “I don’t know, you decide”; that choice is logged as an assumption, not as your why. It does not invent the answers.
-2. **Two or three directions** (`/taste-directions`), shown as small real screens, each with a named signature move. They differ in material, color and type from projects already in the repo, unless you asked for the match. You pick (at most one more question).
+2. **Two or three directions** (`/taste-directions`), shown as small real screens, each with a named signature move and a named layout. They differ in material, color, type and layout from projects already in the repo, unless you asked for the match. You pick (at most one more question).
 3. **The handbook** (`/taste-why`): a Signature, then one decision at a time, each past an anti-slop reviewer that judges the reason and never the style. “The source already did it” is not a why unless this is brand mode.
 4. **The build:** one sample page, or your app if you ask, only from `STYLE.md`.
-5. **Measurement** (`/taste-validate`): objective checks and captures at 1440 and 375, then a look at whether the signature shows — no score. A landing hero has to dominate the first viewport. The shared document default (beige paper, mono, hairline rules, small type, no imagery) fails unless you asked for it.
+5. **Measurement** (`/taste-validate`): objective checks and captures at 1440 and 375, then a look at whether the signature shows — no score. A landing hero has to dominate the first viewport, and the page has to show something after it, not only paragraphs. The shared document default (beige paper, mono, hairline rules, small type, no imagery; four of the five is enough) fails unless you asked for it. A split hero needs a layout decision that says why.
 
 Only you start it: type `/taste`, optionally with your idea.
 

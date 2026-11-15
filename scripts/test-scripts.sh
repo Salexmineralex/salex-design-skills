@@ -141,6 +141,15 @@ Dark ink on pale ground, title clearly larger than body, no picture to crop.
 - **Source:** brief
 - **Reviewed:** kept
 
+### D2. Layout: one column
+- **Decision:** the title above one paragraph, in one column.
+- **Why:** this test page has two lines of content, so any composition beyond one column would be arranging nothing.
+- **Instead of:** a split, which would need a second thing to show.
+- **Breaks if removed:** the test has no layout decision to lint.
+- **Trade-off:** nothing to look at.
+- **Source:** brief
+- **Reviewed:** kept
+
 ## Tokens
 ```css
 :root {
@@ -250,13 +259,45 @@ cat >"$tmp/flat.html" <<'EOF'
 EOF
 bash $s/validate.sh "$tmp/flat.html" "$tmp/v11" >"$tmp/flat.txt" 2>&1
 check "hero: a landing with a small heading fails" "grep -q '^FAIL hero-scale:.*at 1440' $tmp/flat.txt && grep -q '^FAIL hero-scale:.*at 375' $tmp/flat.txt"
-cat >"$tmp/hero.html" <<'EOF'
+hero() { # hero <h1 size> <what follows the hero>
+  cat <<EOF
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hero</title>
-<style>body{margin:0;background:#102018;color:#f4f1ea;font:18px/1.4 Helvetica,sans-serif}.hero{min-height:70vh;display:flex;align-items:flex-end;padding:32px}h1{font-size:64px;line-height:0.95;margin:0}a{color:#f4f1ea;display:inline-block;min-height:44px;padding:12px 0}a:focus-visible{outline:3px solid #f4f1ea}</style></head>
-<body data-landing><section class="hero" data-hero><h1>Night market opens</h1></section><p><a href="#in">Enter</a></p></body></html>
+<style>body{margin:0;background:#102018;color:#f4f1ea;font:18px/1.4 Helvetica,sans-serif}.hero{min-height:70vh;display:flex;align-items:flex-end;padding:32px}h1{font-size:$1;line-height:0.95;margin:0}a{color:#f4f1ea;display:inline-block;min-height:44px;padding:12px 0}a:focus-visible{outline:3px solid #f4f1ea}td{padding:8px}</style></head>
+<body data-landing><section class="hero" data-hero><h1>Night market opens</h1></section>$2</body></html>
 EOF
+}
+hero "min(26vw,160px)" '<p><a href="#in">Enter</a></p>' >"$tmp/hero.html"
 bash $s/validate.sh "$tmp/hero.html" "$tmp/v12" >"$tmp/hero.txt" 2>&1
 check "hero: a landing with a dominant first screen passes" "! grep -q '^FAIL hero-scale:' $tmp/hero.txt"
+check "layout: reports the hero's form" "grep -q '^INFO layout: type-led hero at 1440' $tmp/hero.txt"
+hero "64px" '<p><a href="#in">Enter</a></p>' >"$tmp/tall.html"
+bash $s/validate.sh "$tmp/tall.html" "$tmp/v13" >"$tmp/tall.txt" 2>&1
+check "hero: a tall empty section doesn't make a mid-size heading dominant" "grep -q '^FAIL hero-scale:.*at 1440' $tmp/tall.txt"
+check "body: a landing with only prose below the hero fails" "grep -q '^FAIL prose-body:' $tmp/hero.txt"
+hero "min(26vw,160px)" '<h2>Stalls</h2><table><tr><td>Fish</td><td>6pm</td></tr><tr><td>Bread</td><td>7pm</td></tr></table>' >"$tmp/shown.html"
+bash $s/validate.sh "$tmp/shown.html" "$tmp/v14" >"$tmp/shown.txt" 2>&1
+check "body: a landing that shows something below the hero passes" "! grep -q '^FAIL prose-body:' $tmp/shown.txt"
+
+cat >"$tmp/split.html" <<'EOF'
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Split</title>
+<style>body{margin:0;font:16px/1.6 Georgia,serif;color:#12304a;background:#f6efe3}.hero{display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:32px}h1{font-size:40px;margin:0}svg{width:100%;height:auto}</style></head>
+<body><section class="hero"><div><h1>Tide tables</h1><p>Daily tide times.</p></div><svg viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" fill="#12304a"/></svg></section></body></html>
+EOF
+bash $s/validate.sh "$tmp/split.html" "$tmp/v15" --style $f/good-STYLE.md >"$tmp/split.txt" 2>&1
+check "layout: a split hero with no decision is unreasoned" "grep -q '^FAIL unreasoned:.*split' $tmp/split.txt"
+sed 's/- \*\*Decision:\*\* a single column, headline/- **Decision:** a split hero, headline/' $f/good-STYLE.md >"$tmp/split-STYLE.md"
+bash $s/validate.sh "$tmp/split.html" "$tmp/v16" --style "$tmp/split-STYLE.md" >"$tmp/split2.txt" 2>&1
+check "layout: a split hero with a decision is reasoned" "! grep -q '^FAIL unreasoned:.*split' $tmp/split2.txt"
+
+sed 's/"Liberation Mono",monospace/Georgia,serif/' "$tmp/doc.html" >"$tmp/doc4.html"
+bash $s/validate.sh "$tmp/doc4.html" "$tmp/v17" >"$tmp/doc4.txt" 2>&1
+check "default: four of the five traits is still flagged" "grep -q '^FAIL document-default:.*4 of' $tmp/doc4.txt"
+python3 - "$f/good-STYLE.md" "$tmp/nolayout.md" <<'PY'
+import sys
+text = open(sys.argv[1]).read()
+open(sys.argv[2], "w").write(text.split("### D3.")[0].rstrip() + "\n\n## Tokens" + text.split("## Tokens")[1])
+PY
+check "why-lint: a handbook with no layout decision fails" "python3 $s/why-lint.py $tmp/nolayout.md | grep -q 'no layout decision'"
 
 check "sync: skill copies match shared/" "scripts/sync-shared.sh --check"
 

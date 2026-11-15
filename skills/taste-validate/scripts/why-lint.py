@@ -7,12 +7,13 @@ It reads the form, not the taste: the sections are in order, every decision has 
 reason, source and trade-off, none rests on fashion, nothing is unresolved, no more
 than six questions went to the user (five at the brief, one at the direction pick),
 every decision is kept plainly or on a recorded answer ("kept" or "kept (Q1)"), every
-token traces to a decision, a Signature names the move the page must show, a Why
-whose only fact is "the source already did it" fails unless Source is brand, a
-decision kept on "I don't know, you decide" fails (that is an assumption, not an
-owner why), and the shared document default (warm off-white paper, monospace-led
-type, hairline rules, small body, no imagery) fails unless an owner answer asks
-for it.
+token traces to a decision, a Signature names the move the page must show, one
+decision is titled Layout (how the page is composed, and why), a Why whose only
+fact is "the source already did it" fails unless Source is brand, a decision kept
+on "I don't know, you decide" fails (that is an assumption, not an owner why), and
+four or more traits of the shared document default (warm off-white paper,
+monospace-led type, hairline rules, small body, no imagery) fail unless an owner
+answer asks for them.
 
 Prints one line per problem. Exits 1 if there are any, 0 if the handbook is finished.
 """
@@ -40,6 +41,7 @@ INHERIT = re.compile(
     r")\b",
     re.I,
 )
+LAYOUT = re.compile(r"\b(layout|composition)\b", re.I)
 MIN_WHY_WORDS = 10
 MAX_QUESTIONS = 6
 DELEGATED = re.compile(r"\b(i don'?t know|you decide|delegat)", re.I)
@@ -106,7 +108,7 @@ def document_default(text, body):
             flags=re.I,
         )
     )
-    if not (warm and mono and small and hair and no_imagery):
+    if sum([warm, mono, small, hair, no_imagery]) < 4:
         return None
     real = {
         n
@@ -122,8 +124,8 @@ def document_default(text, body):
         if cited & real and LOOK_WORDS.search(entry):
             return None
     return (
-        "document-default: warm off-white paper, monospace-led type, hairline rules, "
-        "small body text and no imagery need an owner why; an assumption does not clear it"
+        "document-default: four or more of warm off-white paper, monospace-led type, hairline "
+        "rules, small body text and no imagery need an owner why; an assumption does not clear it"
     )
 
 
@@ -165,6 +167,11 @@ def check(text):
     entries = re.split(r"^### ", body.get("Decisions", ""), flags=re.M)[1:]
     if "Decisions" in body and not entries:
         problems.append("## Decisions has no entries (### D1. ...)")
+    if entries and not any(LAYOUT.search(e.splitlines()[0]) for e in entries):
+        problems.append(
+            "no layout decision: add one titled with Layout that says how the page is composed "
+            "(full-bleed, type poster, stacked story, split, index, product stage) and why"
+        )
     for entry in entries:
         title = entry.splitlines()[0].strip()
         m = re.match(r"D(\d+)\b", title)

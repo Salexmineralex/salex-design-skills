@@ -22,6 +22,15 @@ A bookish serif on warm paper, like a printed almanac, with one coral action.
 - **Source:** brand style/references/tokens/source/tokens.json
 - **Reviewed:** kept
 
+### D2. Layout: one column, as the brand sets it
+- **Decision:** a single column, headline, action, picture, note.
+- **Why:** visitors who know this almanac find the action where they left it, and the restyle changes looks, not where things are.
+- **Instead of:** a new composition, which would be a redesign we were not asked for.
+- **Breaks if removed:** the page moves things the brand keeps in place.
+- **Trade-off:** wide screens carry empty space.
+- **Source:** brand
+- **Reviewed:** kept
+
 ## Tokens
 ```css
 :root {

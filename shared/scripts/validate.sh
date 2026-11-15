@@ -15,10 +15,13 @@
 #   sideways), empty-box, broken-image, focus (no visible ring), text-removed, text-added,
 #   text-hidden, off-token (colors, drawings, fonts and sizes), token-drift (the page
 #   gives a token another value), unreasoned (a pattern with no decision that uses it),
-#   style-lint, style-after-build, document-default (warm off-white paper +
-#   monospace-led type + hairline rules + small text + no imagery, unless an
-#   owner answer asks for that cluster), hero-scale (a landing's first viewport
-#   has no dominant element covering at least a fifth of it)
+#   style-lint, style-after-build, document-default (four or more of warm off-white
+#   paper, monospace-led type, hairline rules, small text and no imagery, unless an
+#   owner answer asks for that look), hero-scale (on a landing, no heading's letters
+#   and no picture cover a fifth of the first viewport), prose-body (on a landing,
+#   nothing below the hero but headings and paragraphs). A split hero is a
+#   pattern like a gradient or card grid: it needs a decision that says why.
+# INFO layout: the hero's form and what is shown below it, to compare across projects
 # WARN (look at it): touch targets under 44px, weak spacing consistency, spacing off the
 #   handbook's scale, overlaps and cut-off content from screenshot.sh
 # INFO: image and text ratio, placeholders, emoji replaced by drawn icons
@@ -46,7 +49,7 @@
 set -uo pipefail
 
 if [ $# -lt 2 ]; then
-  sed -n '2,41p' "$0"
+  sed -n '2,48p' "$0"
   exit 2
 fi
 
@@ -334,29 +337,62 @@ const measure = () => {
     const img = cs(el).backgroundImage;
     if (/url\(/.test(img)) imagery++;
   }
+  window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   const vh = innerHeight, vw = innerWidth, area = Math.max(1, vw * vh);
-  let hero = 0;
   const boxShare = (r) => {
     const visH = Math.min(r.bottom, vh) - Math.max(r.top, 0);
     const visW = Math.min(r.right, vw) - Math.max(r.left, 0);
     if (visW < 8 || visH < 8) return 0;
     return (visW * visH) / area;
   };
-  for (const el of document.querySelectorAll("h1, img, svg, video, canvas, picture, [data-hero]")) {
-    if (el.matches("svg *") || !seen(el)) continue;
-    const r = el.getBoundingClientRect();
-    if (r.top >= vh * 0.9) continue;
-    if (el.matches("[data-hero]")) {
-      const heading = el.querySelector("h1, h2");
-      const media = [...el.querySelectorAll("img, svg, video, canvas")].some((m) => { const b = m.getBoundingClientRect(); return b.width >= 100 || b.height >= 100; });
-      const bigType = heading && parseFloat(cs(heading).fontSize) >= 48;
-      if (!bigType && !media) continue;
-    } else if (el.matches("svg, img") && r.width < 80 && r.height < 80) continue;
-    hero = Math.max(hero, boxShare(r));
+  // The dominant element is what is big, not the box around it: a heading counts by the
+  // bounds of its letters, a picture by its own box. A tall empty section counts for nothing.
+  let hero = 0, heroKind = "none", heroWide = false;
+  const consider = (r, kind) => { const s = boxShare(r); if (s > hero) { hero = s; heroKind = kind; heroWide = r.width >= vw * 0.9; } };
+  for (const el of document.querySelectorAll("h1, h2")) {
+    if (!seen(el)) continue;
+    const words = document.createRange();
+    words.selectNodeContents(el);
+    consider(words.getBoundingClientRect(), "type");
   }
+  const mediaSel = "img, svg, video, canvas, picture";
+  for (const el of document.querySelectorAll(mediaSel)) {
+    if (el.parentElement?.closest("svg, picture") || !seen(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width >= 80 && r.height >= 80) consider(r, "media");
+  }
+  for (const el of all) if (/url\(/.test(cs(el).backgroundImage)) consider(el.getBoundingClientRect(), "media");
+
+  // A split hero: the first screen is two side-by-side columns, one holding the headline.
+  let split = false;
+  for (const el of all) {
+    if (!/flex|grid/.test(cs(el).display)) continue;
+    const box = el.getBoundingClientRect();
+    if (box.top > vh * 0.5 || !el.querySelector("h1")) continue;
+    const cols = [...el.children].filter((k) => seen(k) && k.getBoundingClientRect().width >= vw * 0.3);
+    if (cols.length !== 2) continue;
+    const [a, b] = cols.map((k) => k.getBoundingClientRect());
+    if (Math.abs(a.top - b.top) < 160 && (a.right <= b.left + 4 || b.right <= a.left + 4)) { split = true; break; }
+  }
+
+  // Below the hero: does anything show the product, a proof or a detail, or is it only
+  // headings and paragraphs? The hero is the top-level block that holds the h1.
+  let block = document.querySelector("h1");
+  while (block && block.parentElement && !block.parentElement.matches("body, main")) block = block.parentElement;
+  const fold = block ? Math.min(vh, block.getBoundingClientRect().bottom) : vh;
+  const below = (el) => el.getBoundingClientRect().top >= fold - 1;
+  const belowText = texted.filter(below).length;
+  let showing = 0;
+  for (const el of document.querySelectorAll(mediaSel)) {
+    if (el.parentElement?.closest("svg, picture") || !seen(el) || !below(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width >= 80 && r.height >= 80) showing++;
+  }
+  for (const el of document.querySelectorAll("table, form, iframe, dl")) if (seen(el) && below(el)) showing++;
+  for (const el of all) if (below(el) && /url\(/.test(cs(el).backgroundImage)) showing++;
   return {
     landing: document.body.hasAttribute("data-landing") || document.documentElement.hasAttribute("data-landing"),
-    hero,
+    hero, heroKind, heroWide, split, belowText, showing,
     warm, hair, imagery, medianPx,
     monoShare: monoNodes / Math.max(1, texted.length),
   };
@@ -452,6 +488,7 @@ const buildOf = async (page, target) => {
 
   const wide = await measure_(browser, url, 1440);
   const phone = await measure_(browser, url, 375);
+  if (wide.split) wide.patterns.push("split");
   let source = null, sourcePhone = null;
   if (sourceUrl) { source = await measure_(browser, sourceUrl, 1440); sourcePhone = await measure_(browser, sourceUrl, 375); }
   const was = (rule) => source && rule(source, sourcePhone);
@@ -535,13 +572,15 @@ const buildOf = async (page, target) => {
       const share = on / (used.length || 1);
       if (used.length >= 20 && share < 0.7) lines.push("WARN spacing: only " + Math.round(share * 100) + "% of spacing values are on the scale in ## Tokens");
     } else lines.push("INFO tokens: spacing not compared, ## Tokens has no fixed spacing scale");
-    const words = { gradient: /gradient|ombr[eé]/, emoji: /emoji/, step: /numbered|sequence|\bstep (number|label)/, card: /\bcards?\b|\bpanels?\b|\btiles?\b/ };
+    const words = { gradient: /gradient|ombr[eé]/, emoji: /emoji/, step: /numbered|sequence|\bstep (number|label)/, card: /\bcards?\b|\bpanels?\b|\btiles?\b/, split: /\bsplit\b|two[- ]columns?|side by side/ };
     for (const p of wide.patterns) if (!t.said.some((s) => words[p].test(s))) fail("unreasoned", "the page uses a " + p + " pattern, and no decision says it does and why");
   }
 
-  // Warm paper, mono-led type, hairline rules, small text, no imagery. Not banned:
-  // an owner answer that asks for it clears the flag. "You decide" does not.
-  const cluster = (m) => m.warm && m.monoShare >= 0.2 && m.hair >= 5 && m.medianPx <= 15 && m.imagery === 0;
+  // Warm paper, mono-led type, hairline rules, small text, no imagery. Four of the five is
+  // the same look with one trait swapped. Not banned: an owner answer that asks for it
+  // clears the flag. "You decide" does not.
+  const traits = (m) => [m.warm, m.monoShare >= 0.2, m.hair >= 5, m.medianPx <= 15, m.imagery === 0];
+  const cluster = (m) => traits(m).filter(Boolean).length >= 4;
   const ownerClearsDefault = (raw) => {
     const qBody = (raw.split(/^## /m).find((s) => s.startsWith("Questions asked")) || "");
     const real = new Set();
@@ -559,7 +598,9 @@ const buildOf = async (page, target) => {
     return false;
   };
   if ((cluster(wide) || cluster(phone)) && !(stylePath && ownerClearsDefault(fs.readFileSync(stylePath, "utf8")))) {
-    fail("document-default", "warm off-white paper, monospace-led type, hairline rules, small text and no imagery: this shared default needs an owner why, not an assumption");
+    const names = ["warm off-white paper", "monospace-led type", "hairline rules", "small text", "no imagery"];
+    const hit = traits(cluster(wide) ? wide : phone).map((t, i) => (t ? names[i] : null)).filter(Boolean);
+    fail("document-default", hit.join(", ") + ": " + hit.length + " of the shared default's five traits; this look needs an owner why, not an assumption");
   }
   const prelude = stylePath ? (fs.readFileSync(stylePath, "utf8").split(/^## Decisions/m)[0] || "") : "";
   const landing = wide.landing || phone.landing || /\blanding\b/i.test(prelude);
@@ -567,7 +608,10 @@ const buildOf = async (page, target) => {
     for (const [w, m] of [[1440, wide], [375, phone]]) {
       if (m.hero < 0.2) fail("hero-scale", "at " + w + " the largest type, image, product or illustration in the first viewport covers " + Math.round(m.hero * 100) + "% of it; a landing needs one dominant element, at least a fifth of that viewport");
     }
+    if (wide.belowText && !wide.showing) fail("prose-body", "below the hero the landing is only headings and paragraphs; one section must show the product, a proof or a detail (a picture, a drawing, a table, a spec list or a form)");
   }
+  const layout = (m) => (m.split ? "split hero" : m.heroKind === "type" ? "type-led hero" : m.heroWide ? "full-bleed picture hero" : m.heroKind === "media" ? "picture-led hero" : "no hero");
+  lines.push("INFO layout: " + layout(wide) + " at 1440, " + layout(phone) + " at 375; " + wide.showing + " things shown below the hero");
 
   for (const w of process.env.WARNINGS.split("\n").filter((l) => l.trim())) lines.push(w);
   if (phone.tight) lines.push("WARN touch-target: " + phone.tight + " controls are between 24 and 44px at 375");
