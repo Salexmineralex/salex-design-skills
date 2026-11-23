@@ -7,6 +7,7 @@ s=shared/scripts
 f=tests/fixtures
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
+export SALEX_TASTE="$tmp/no-taste.md"
 fails=0
 
 check() { # check <name> <command that must succeed>
@@ -167,7 +168,8 @@ EOF
 cat >"$b/page.html" <<'EOF'
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Test</title><link rel="stylesheet" href="styles.css"></head><body><h1>Tide tables</h1><p>Daily tide times.</p></body></html>
 EOF
-css() { printf ':root{--color-ink:#111111;--color-paper:#fefefe;--text-body:16px;--text-title:32px;--text-big:48px;--space-s:8px;--space-m:16px;--space-l:32px}body{margin:0;padding:var(--space-l);color:var(--color-ink);background:var(--color-paper);font:var(--text-body)/1.5 Georgia,serif}h1{font-size:var(--text-title);margin:0 0 var(--space-m)}p{margin:0}%s\n' "$1" >"$b/styles.css"; }
+cp $f/fonts/lora-latin.woff2 "$b/"
+css() { printf '@font-face{font-family:Lora;src:url(lora-latin.woff2) format("woff2")}:root{--color-ink:#111111;--color-paper:#fefefe;--text-body:16px;--text-title:32px;--text-big:48px;--space-s:8px;--space-m:16px;--space-l:32px}body{margin:0;padding:var(--space-l);color:var(--color-ink);background:var(--color-paper);font:var(--text-body)/1.5 Lora,serif}h1{font-size:var(--text-title);margin:0 0 var(--space-m)}p{margin:0}%s\n' "$1" >"$b/styles.css"; }
 vb() { bash $s/validate.sh "$b/page.html" "$b/out" --style "$b/STYLE.md" 2>&1; }
 css ""; touch -t 200001010000 "$b/STYLE.md"
 vb >"$tmp/b1.txt"
@@ -236,8 +238,8 @@ text = text.replace("## Tokens", """## Questions asked
 
 ## Tokens""")
 text = text.replace("- **Source:** brief\n- **Reviewed:** kept", "- **Source:** user answer Q1\n- **Reviewed:** kept (Q1)", 1)
-text = text.replace("Georgia on sand #f6efe3 with navy ink #12304a.", "Liberation Mono on sand #f6efe3, 13px body, 1px hairline rules, no photos.")
-text = text.replace("--font-text: Georgia, serif; /* D1 */", "--font-text: Liberation Mono, monospace; /* D1 */\n  --text-body: 13px; /* D1 */")
+text = text.replace("Lora on sand #f6efe3 with navy ink #12304a;", "Space Mono (fonts.googleapis.com/css2?family=Space+Mono, OFL) on sand #f6efe3, 13px body, 1px hairline rules, no photos;")
+text = text.replace("--font-text: Lora, Georgia, serif; /* D1 */", "--font-text: Space Mono, monospace; /* D1 */\n  --text-body: 13px; /* D1 */")
 open(sys.argv[2], "w").write(text)
 PY
 check "default: an owner why clears the handbook flag" "python3 $s/why-lint.py $tmp/owned.md"
@@ -298,6 +300,151 @@ text = open(sys.argv[1]).read()
 open(sys.argv[2], "w").write(text.split("### D3.")[0].rstrip() + "\n\n## Tokens" + text.split("## Tokens")[1])
 PY
 check "why-lint: a handbook with no layout decision fails" "python3 $s/why-lint.py $tmp/nolayout.md | grep -q 'no layout decision'"
+
+# Fonts: a type decision names a font that loads everywhere, and the page really renders it.
+sed 's/--font-text: Lora, Georgia, serif;/--font-text: Didot, serif;/' $f/good-STYLE.md >"$tmp/didot.md"
+check "fonts: a system-only font fails the lint" "python3 $s/why-lint.py $tmp/didot.md | grep -q '\"Didot\" is a system font'"
+sed 's/--font-text: Lora, Georgia, serif;/--font-text: Fraunces, Georgia, serif;/' $f/good-STYLE.md >"$tmp/nosrc.md"
+check "fonts: a web font with no source fails the lint" "python3 $s/why-lint.py $tmp/nosrc.md | grep -q '\"Fraunces\" has no web source'"
+sed 's#Lora on sand#Fraunces (https://fonts.googleapis.com/css2?family=Fraunces) on sand#' "$tmp/nosrc.md" >"$tmp/google.md"
+check "fonts: a Google Fonts URL is a web source" "python3 $s/why-lint.py $tmp/google.md"
+check "fonts: a shipped web font renders at both widths" "! grep -q '^FAIL font-fallback' $tmp/good.txt"
+cat >"$tmp/fallback.html" <<'EOF'
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fallback</title>
+<style>body{margin:0;padding:24px;background:#fff;color:#111;font:18px/1.5 Fraunces,Georgia,serif}</style></head>
+<body><h1>Tide tables</h1><p>Daily tide times.</p></body></html>
+EOF
+bash $s/validate.sh "$tmp/fallback.html" "$tmp/v18" >"$tmp/fallback.txt" 2>&1
+check "fonts: a font with no web source fails as a fallback" "grep -q '^FAIL font-fallback: \"Fraunces\".*no web font' $tmp/fallback.txt"
+
+# Look: text cut off, sticking out of its box or shape, or run over.
+look() { # look <body>
+  cat <<EOF
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Look</title>
+<style>@font-face{font-family:Lora;src:url(lora-latin.woff2) format("woff2")}body{margin:0;padding:24px;background:#fff;color:#111;font:18px/1.5 Lora,serif}svg{display:block;width:320px;height:120px}</style></head>
+<body><h1>Route</h1>$1</body></html>
+EOF
+}
+cp $f/fonts/lora-latin.woff2 "$tmp/"
+look '<p style="width:90px;overflow:hidden;white-space:nowrap" class="tag">Tank fourteen plus three</p><p class="chip" style="width:90px;white-space:nowrap;background:#eee">Second tank on the left</p>' >"$tmp/cut-text.html"
+bash $s/validate.sh "$tmp/cut-text.html" "$tmp/v19" >"$tmp/cut-text.txt" 2>&1
+check "look: text cut off by its box fails" "grep -q '^FAIL text-clipped: p.tag \"Tank fourteen' $tmp/cut-text.txt"
+check "look: text sticking out of a drawn box fails" "grep -q '^FAIL text-overflow: p.chip \"Second tank' $tmp/cut-text.txt"
+check "look: each text problem has a crop" "ls $tmp/v19/crops/text-clipped-1440-*.png >/dev/null"
+look '<svg viewBox="0 0 320 120" aria-label="Route"><rect x="10" y="20" width="70" height="40" fill="#ddd"/><text x="16" y="46" font-size="18">TANK 14 + 3</text><line x1="150" y1="20" x2="150" y2="110" stroke="#111" stroke-width="2" stroke-dasharray="4 4"/><text x="128" y="70" font-size="18">JAM</text></svg>' >"$tmp/svg-bad.html"
+bash $s/validate.sh "$tmp/svg-bad.html" "$tmp/v20" >"$tmp/svg-bad.txt" 2>&1
+check "look: svg text sticking out of its shape fails" "grep -q '^FAIL text-overflow: svg text \"TANK 14 + 3\" sticks out of the rect' $tmp/svg-bad.txt"
+check "look: a line through svg text fails" "grep -q '^FAIL text-overlap: svg text \"JAM\" is crossed by a line' $tmp/svg-bad.txt"
+look '<svg viewBox="0 0 320 120" aria-label="Route"><rect x="10" y="20" width="130" height="40" fill="#ddd"/><text x="16" y="46" font-size="18">TANK 14 + 3</text><line x1="230" y1="20" x2="230" y2="110" stroke="#111" stroke-width="2" stroke-dasharray="4 4"/><text x="160" y="90" font-size="18">JAM</text></svg><p>Two tanks on the left.</p>' >"$tmp/svg-ok.html"
+bash $s/validate.sh "$tmp/svg-ok.html" "$tmp/v21" >"$tmp/svg-ok.txt" 2>&1
+check "look: text that fits and stays clear passes" "! grep -qE '^FAIL text-(clipped|overflow|overlap)' $tmp/svg-ok.txt"
+look '<p>Two tanks.</p><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">Skip to the route map</span>' >"$tmp/sr.html"
+bash $s/validate.sh "$tmp/sr.html" "$tmp/v40" >"$tmp/sr.txt" 2>&1
+check "look: text hidden for screen readers isn't cut off" "! grep -q '^FAIL text-clipped' $tmp/sr.txt"
+look '<div style="position:relative;height:60px"><p style="position:absolute;top:0;left:0;margin:0" class="a">Northbound jam</p><p style="position:absolute;top:6px;left:40px;margin:0" class="b">Exit closed</p></div>' >"$tmp/overlap.html"
+bash $s/validate.sh "$tmp/overlap.html" "$tmp/v22" >"$tmp/overlap.txt" 2>&1
+check "look: text over other text fails" "grep -q '^FAIL text-overlap: p.a \"Northbound jam\" and p.b' $tmp/overlap.txt"
+
+# The hero against its ground.
+washed() { # washed <hero fill>
+  cat <<EOF
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tray</title>
+<style>@font-face{font-family:Lora;src:url(lora-latin.woff2) format("woff2")}body{margin:0;padding:24px;background:#dde2e5;color:#111;font:18px/1.5 Lora,serif}h1{font-size:24px;margin:0 0 16px}.hero svg{display:block;width:100%;height:60vh}</style></head>
+<body data-landing><section class="hero" data-hero><h1>Six trays</h1><svg viewBox="0 0 100 60" preserveAspectRatio="none" role="img" aria-label="A tray"><rect x="0" y="0" width="100" height="60" fill="$1"/></svg></section><table><tr><td>Tray</td><td>6</td></tr></table></body></html>
+EOF
+}
+washed "#b9c1c7" >"$tmp/washed.html"; washed "#12304a" >"$tmp/bold.html"
+bash $s/validate.sh "$tmp/washed.html" "$tmp/v23" >"$tmp/washed.txt" 2>&1
+check "hero: a pale hero on a pale ground fails" "grep -q '^FAIL hero-washed:' $tmp/washed.txt"
+bash $s/validate.sh "$tmp/bold.html" "$tmp/v24" >"$tmp/bold.txt" 2>&1
+check "hero: a hero that stands off its ground passes" "! grep -q '^FAIL hero-washed' $tmp/bold.txt"
+python3 - "$f/good-STYLE.md" "$tmp/quiet.md" <<'PY'
+import sys
+text = open(sys.argv[1]).read()
+text = text.replace("- **Source:** brief\n- **Reviewed:** kept\n\n## Tokens", "- **Source:** user answer Q1\n- **Reviewed:** kept (Q1)\n\n## Tokens", 1)
+text = text.replace("## Tokens", "## Questions asked\n- **Q1:** Should the hero shout or whisper? Answer: whisper; a quiet, pale tray on grey, like the shop window.\n\n## Tokens", 1)
+text = text.replace("- **Decision:** a single column,", "- **Decision:** a quiet, pale hero in a single column,", 1)
+open(sys.argv[2], "w").write(text)
+PY
+bash $s/validate.sh "$tmp/washed.html" "$tmp/v25" --style "$tmp/quiet.md" >"$tmp/quiet.txt" 2>&1
+check "hero: an owner why clears a quiet hero" "! grep -q '^FAIL hero-washed' $tmp/quiet.txt"
+
+# Phones: wide tables and blocks that become a scroll.
+look '<table><tr><td>Port</td><td>High</td><td>Low</td><td>Range</td><td>Moon</td><td>Note</td></tr><tr><td>Brest</td><td>06:12</td><td>12:30</td><td>6.1m</td><td>full</td><td>spring tide</td></tr></table>' >"$tmp/table.html"
+bash $s/validate.sh "$tmp/table.html" "$tmp/v26" >"$tmp/table.txt" 2>&1
+check "mobile: a six-column table on a phone fails" "grep -q '^FAIL table-mobile: table is a 6-column table at 375' $tmp/table.txt"
+check "mobile: a two-column table passes" "! grep -q '^FAIL table-mobile' $tmp/shown.txt"
+check "mobile: reports page length at both widths" "grep -q '^INFO length: [0-9]*px at 1440, [0-9]*px at 375' $tmp/table.txt"
+look "<section class=\"grid\" style=\"display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px\">$(for i in 1 2 3 4 5 6 7 8 9 10 11 12; do printf '<div style="height:140px;background:#eee">Tray %s</div>' $i; done)</section>" >"$tmp/grow.html"
+bash $s/validate.sh "$tmp/grow.html" "$tmp/v27" >"$tmp/grow.txt" 2>&1
+check "mobile: a block that grows into a scroll fails" "grep -q '^FAIL section-growth: section.grid' $tmp/grow.txt"
+check "mobile: a block that reflows in proportion passes" "! grep -q '^FAIL section-growth' $tmp/table.txt"
+
+# Tics: listed, never removed; each needs a why or a fix.
+look '<p style="font-size:12px;text-transform:uppercase;letter-spacing:.1em">New this week</p><h2>Tide tables</h2><p>Daily tide times.</p>' >"$tmp/tic.html"
+bash $s/validate.sh "$tmp/tic.html" "$tmp/v28" >"$tmp/tic.txt" 2>&1
+check "tics: an eyebrow is listed without a handbook" "grep -q '^WARN tic: eyebrow: p \"New this week\"' $tmp/tic.txt"
+bash $s/validate.sh "$tmp/tic.html" "$tmp/v29" --style $f/good-STYLE.md >"$tmp/tic2.txt" 2>&1
+check "tics: an eyebrow with no why fails against a handbook" "grep -q '^FAIL tic: eyebrow:' $tmp/tic2.txt"
+sed 's/- \*\*Decision:\*\* a single column, headline/- **Decision:** a single column, an eyebrow over the headline/' $f/good-STYLE.md >"$tmp/eyebrow.md"
+bash $s/validate.sh "$tmp/tic.html" "$tmp/v30" --style "$tmp/eyebrow.md" >"$tmp/tic3.txt" 2>&1
+check "tics: a decision that names the eyebrow clears it" "! grep -q '^FAIL tic: eyebrow' $tmp/tic3.txt && grep -q '^INFO tics: 1 found, 1 with a why' $tmp/tic3.txt"
+look '<div><span class="n">01</span><h2>Pick a port</h2></div><div><span class="n">02</span><h2>Read the tide</h2></div><div><span class="n">03</span><h2>Sail</h2></div>' >"$tmp/num.html"
+bash $s/validate.sh "$tmp/num.html" "$tmp/v38" >"$tmp/num.txt" 2>&1
+check "tics: decorative 01, 02, 03 numbering is listed" "test \$(grep -c '^WARN tic: numbering' $tmp/num.txt) = 3"
+look '<dl><dt>Cells</dt><dd>41</dd><dt>Weight</dt><dd>58</dd><dt>Price</dt><dd>36</dd></dl>' >"$tmp/measures.html"
+bash $s/validate.sh "$tmp/measures.html" "$tmp/v39" >"$tmp/measures.txt" 2>&1
+check "tics: a column of measurements isn't numbering" "! grep -q 'tic: numbering' $tmp/measures.txt"
+printf '# Owner taste\n\n## Always hate\n- **H1:** Glass panels. Why: they blur what is behind them. Match: `glass|frosted` (2026-11-15, test)\n\n## Always want\n' >"$tmp/taste.md"
+look '<div class="glass-card"><p>Daily tide times.</p></div>' >"$tmp/hate.html"
+bash $s/validate.sh "$tmp/hate.html" "$tmp/v31" --taste "$tmp/taste.md" >"$tmp/hate.txt" 2>&1
+check "tics: an owner's always-hate is counted" "grep -q '^WARN tic: owner hates H1: Glass panels' $tmp/hate.txt"
+bash $s/validate.sh "$tmp/svg-ok.html" "$tmp/v32" --taste "$tmp/taste.md" >"$tmp/nohate.txt" 2>&1
+check "tics: a page without it is clean" "! grep -q 'owner hates' $tmp/nohate.txt"
+
+# Copy claims only what the brief or handbook supports.
+c="$tmp/claims"; mkdir -p "$c/style"; cp $f/good-STYLE.md "$c/STYLE.md"; cp $f/fonts/lora-latin.woff2 "$c/"
+printf '# Brief\n\n## Facts\n- Tide times for 340 ports, checked by harbor masters.\n' >"$c/style/brief.md"
+look '<p>Tide times for 340 ports.</p>' >"$c/ok.html"
+look '<p>Tide times for 340 ports, trusted by 12,000 skippers. Integrates with Slack.</p>' >"$c/bad.html"
+bash $s/validate.sh "$c/bad.html" "$tmp/v33" --style "$c/STYLE.md" >"$tmp/claims.txt" 2>&1
+check "claims: a number the brief doesn't support fails" "grep -q '^FAIL unsupported-claim: \"12,000\"' $tmp/claims.txt"
+check "claims: an invented integration fails" "grep -q '^FAIL unsupported-claim: \"Integrates with Slack\"' $tmp/claims.txt"
+bash $s/validate.sh "$c/ok.html" "$tmp/v34" --style "$c/STYLE.md" >"$tmp/claims2.txt" 2>&1
+check "claims: a number from the brief passes" "! grep -q '^FAIL unsupported-claim' $tmp/claims2.txt"
+
+# Photographs: real ones, credited.
+p="$tmp/photo"; mkdir -p "$p"; cp $f/fonts/lora-latin.woff2 "$p/"
+python3 -c "import base64;open('$p/harbor.png','wb').write(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='))"
+look '<img src="harbor.png" alt="Brest harbor at low tide" width="320" height="200">' >"$p/page.html"
+python3 - "$f/good-STYLE.md" "$p/STYLE.md" "$p/credited.md" <<'PY'
+import sys
+text = open(sys.argv[1]).read().replace("then the harbor picture", "then a photograph of the harbor", 1)
+open(sys.argv[2], "w").write(text)
+open(sys.argv[3], "w").write(text.replace("## Tokens", "## Photo credits\n- harbor.png: Brest harbor, by A. Photographer, CC0, https://commons.wikimedia.org/wiki/File:Brest_harbor.png\n\n## Tokens", 1))
+PY
+# The page must be newer than the handbook, or style-after-build fires first.
+touch "$p/page.html"
+bash $s/validate.sh "$p/page.html" "$tmp/v35" --style "$p/STYLE.md" >"$tmp/photo.txt" 2>&1
+check "photos: an uncredited photo fails" "grep -q '^FAIL photo-credit: harbor.png' $tmp/photo.txt"
+touch "$p/page.html"
+bash $s/validate.sh "$p/page.html" "$tmp/v36" --style "$p/credited.md" >"$tmp/photo2.txt" 2>&1
+check "photos: a credited photo passes" "! grep -qE '^FAIL photo-(credit|missing)' $tmp/photo2.txt"
+look '<p>No picture yet.</p>' >"$p/none.html"
+touch "$p/none.html"
+bash $s/validate.sh "$p/none.html" "$tmp/v37" --style "$p/credited.md" >"$tmp/photo3.txt" 2>&1
+check "photos: a handbook that chose photos needs one" "grep -q '^FAIL photo-missing' $tmp/photo3.txt"
+sed 's#, https://commons.wikimedia.org/wiki/File:Brest_harbor.png##' "$p/credited.md" >"$tmp/nourl.md"
+check "photos: a credit without a source URL fails the lint" "python3 $s/why-lint.py $tmp/nourl.md | grep -q 'photo credit without a source URL'"
+
+# The owner's taste file: added to on purpose, cited by id.
+SALEX_TASTE="$tmp/t.md" python3 $s/taste.py add hate "Glass panels" --why "they blur what is behind them" --project test --match "glass" >/dev/null 2>&1
+check "taste: an entry is added with its why, date and project" "grep -qE '^- \*\*H1:\*\* Glass panels\. Why: they blur what is behind them\. Match: \`glass\` \([0-9-]+, test\)' $tmp/t.md"
+check "taste: an entry without a why is refused" "! SALEX_TASTE=$tmp/t.md python3 $s/taste.py add want 'Photos' --project test"
+variant "$tmp/onh.md" "kept (H1)"
+check "taste: kept on an entry not copied fails" "python3 $s/why-lint.py $tmp/onh.md | grep -q \"kept on H1, but ## Owner taste doesn't copy\""
+python3 -c "import sys;t=open(sys.argv[1]).read();open(sys.argv[2],'w').write(t.replace('## Tokens','## Owner taste\n- **H1:** Glass panels. Why: they blur what is behind them. (2026-11-15, test)\n\n## Tokens',1))" "$tmp/onh.md" "$tmp/onh-ok.md"
+check "taste: kept on a copied entry passes" "python3 $s/why-lint.py $tmp/onh-ok.md"
 
 check "sync: skill copies match shared/" "scripts/sync-shared.sh --check"
 

@@ -28,6 +28,19 @@ Needs Python 3 and Node (the screenshot helper uses Playwright, which downloads 
 
 Only you start it: type `/taste`, optionally with your idea.
 
+### Your taste file
+
+`~/.salex-taste/taste.md` (or the path in `$SALEX_TASTE`) holds two lists, **Always hate** and **Always want**, each entry with its why, the date and the project it came from. `/taste-brief` reads it first and doesn't re-ask what it settles, so its five questions go to what's specific to the project. When one of your answers sounds general, it offers to add it (`taste.py add`), never silently. An answer in a project's `STYLE.md` wins over the file. Entries with a `Match` pattern are counted by validate as tics.
+
+### What v5 checks on top
+
+- **Fonts load everywhere.** The type decision names a Google Font or a shipped open-license file, plus a fallback stack. `why-lint.py` rejects system-only fonts (Didot, Futura, DIN, Seravek, Charter…) with no web source, and validate asks Chrome what each family really rendered in at 1440 and 375 (`font-fallback`).
+- **Text stays whole and clear.** `text-clipped`, `text-overflow` and `text-overlap` catch text cut off by its box, sticking out of a box or an SVG shape, or crossed by a line, a shape or other text, each with a crop in `crops/`.
+- **A hero you can see.** `hero-washed` measures the hero's dominant element against its ground, not just text contrast; a quiet hero needs an owner why.
+- **Phones.** `table-mobile` fails wide tables left as tables at 375, `section-growth` flags blocks that grow into a long scroll, and the report gives the page length at both widths.
+- **Tics.** Eyebrows, decorative numbering, redundant subtitles, captions restating the picture, badges, status dots, glows and your always-hate entries are listed, never deleted; each needs a why in `STYLE.md` or a fix.
+- **Claims and photos.** Copy may only claim what the brief's **Facts** or `STYLE.md` support (`unsupported-claim`). Photos are real, license-free and credited under `## Photo credits` (`photo-credit`, `photo-missing`).
+
 ## What's in `STYLE.md`
 
 The idea and its tension, the principles that follow from it, a named signature move, then an entry per decision, then tokens as the last mechanical section:
@@ -93,7 +106,7 @@ skills/<name>/
   agents/             metadata for other agent tools
 shared/
   references/         design handbook, assets guide
-  scripts/            contrast checker, screenshots, token reader, handbook lint, page measurement
+  scripts/            contrast checker, screenshots, token reader, handbook lint, page measurement, taste file
 scripts/sync-shared.sh  copies shared/ into each skill
 scripts/test-scripts.sh smoke-tests shared/scripts against tests/fixtures
 tests/fixtures/       pages the smoke test runs on

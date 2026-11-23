@@ -38,8 +38,14 @@ The one named move the page must show. Hierarchy: what is loud, what is quiet, a
 - **Instead of:** the obvious alternative, and why not.
 - **Breaks if removed:** what goes wrong without it.
 - **Trade-off:** what this costs, accepted.
-- **Source:** brief | moodboard <file> | user answer Q1 | brand <file> | handbook <rule> | assumption A1
-- **Reviewed:** kept, or kept (Q1) when it rests on an answer
+- **Source:** brief | moodboard <file> | user answer Q1 | owner taste H1 | brand <file> | handbook <rule> | assumption A1
+- **Reviewed:** kept, or kept (Q1) / kept (H1) when it rests on an answer or a taste-file entry
+
+## Owner taste
+- **H1:** the entry from the owner's taste file, copied as it is there, when a decision cites it. A project answer under Questions asked wins over it.
+
+## Photo credits
+- <file>: <what it shows>, by <author>, <license: CC0 | CC BY 4.0 | Unsplash License | Pexels License | public domain>, <source URL>
 
 ## Assumptions
 - **A1:** a fact from a file, a measurement, or a choice the owner delegated (“I don’t know, you decide”). A delegated choice names what was chosen. Never used as a Why, and never cited as a user answer.
@@ -56,6 +62,14 @@ The one named move the page must show. Hierarchy: what is loud, what is quiet, a
 ~~~
 
 Cover what someone needs in order to build: type, color by role, space and density, shape and depth, imagery, motion, voice, and how each component looks in all its states (hover, focus, active, disabled, loading, error). **One decision is titled Layout:** the composition the direction named (full-bleed picture, type poster, stacked story, split, index, product stage), what sits below the hero, and why. A split hero is a pattern like a card grid: it is allowed when the Layout decision says why. Group small choices into one decision when they share one reason. Check color pairs with `scripts/contrast.py`. Tokens come last and are mechanical: each one names its decision.
+
+**Type loads everywhere.** The type decision names a font the page can load on any system: a Google Fonts family (give its `fonts.googleapis.com` URL) or a file shipped with the page under an open license (name the file and the license on one line), then a fallback stack ending in a generic family, and a why for both. Didot, Futura, DIN, Seravek, Charter, Avenir, Helvetica, Segoe and the like are on one system and silently swapped elsewhere: the lint rejects them first in a stack. A brand font marked `/* brand */` is the brand's to serve.
+
+**Photographs are real.** If the brief chose photos, the decision says which and why, the files are downloaded into the project, and each has a line under **Photo credits** with its license and source URL. Copy claims only what `style/brief.md` lists under **Facts**.
+
+**Phones get their own shape.** A table of four or more columns becomes cards or a reduced table at 375, and the decision says which and why. A section that grows into a long scroll on a phone gets reflowed.
+
+**Tics need a why.** Eyebrow labels, decorative 01/02/03 numbering, a subtitle that restates the heading, a caption that restates the picture, badges, status dots, glows and gradients, and anything on the owner's **Always hate** list: use one only when a decision names it and says why. validate lists each one it finds and fails it otherwise.
 
 **44px is a floor for tapping, not a look.** Actions share height with the row they sit in. Isolated fat pills in a sparse header are chrome, not a system.
 
@@ -131,6 +145,7 @@ Re-read the decisions as a stranger looking at a page that does not exist yet. *
 - The layout is the default for this product type, and the brief did not ask for that default.
 - The page would be the shared document default — warm off-white or beige paper, monospace-led type, hairline rules, small body text, no imagery — and no owner answer asks for that cluster. An assumption does not clear it.
 - It is a landing whose signature has no dominant element (large type, image, product or illustration) taking at least a fifth of the first viewport. Small text and empty space read as a document.
+- The hero's dominant element barely stands off its ground (a pale object on a pale tray, grey on grey) and no owner answer asks for a quiet hero.
 - Below the hero there is nothing but headings and paragraphs. A landing shows the product, a proof or a detail after the hero too: a picture, a drawing, a table, a spec list or a form.
 - The Layout is the skeleton two or more projects in the repo already use (wordmark, two-column hero, two prose sections), and no owner answer asks for it.
 
@@ -142,6 +157,6 @@ If you somehow still need a fact, mark the decision `Reviewed: unresolved` and s
 
 ## Finished means
 
-`python3 <skill folder>/scripts/why-lint.py STYLE.md` passes. It checks the form: sections in order (Idea, Principles, Signature, Decisions, Tokens), every field present, no fashion words in a Why, no inherit-only Why unless Source is brand, nothing unresolved, `Reviewed` exactly `kept` or `kept (Qn)` with Qn recorded, no more than six questions, every token tracing to a decision, one decision titled Layout. Passing doesn’t make the reasons good. The lint also rejects four or more traits of the shared document default unless an owner answer asks for them, and a decision kept on “I don’t know, you decide”. The reviewer tests the argument before anything exists; the Look pass tests whether a page from this file would be designed, including a landing hero; only someone looking at the result can tell whether it shows.
+`python3 <skill folder>/scripts/why-lint.py STYLE.md` passes. It checks the form: sections in order (Idea, Principles, Signature, Decisions, Tokens), every field present, no fashion words in a Why, no inherit-only Why unless Source is brand, nothing unresolved, `Reviewed` exactly `kept`, `kept (Qn)` with Qn recorded or `kept (Hn)` with Hn copied under Owner taste, no more than six questions, every token tracing to a decision, one decision titled Layout, every font token led by a web font with a source and ending in a generic family, and every photo credit with a license and URL. Passing doesn’t make the reasons good. The lint also rejects four or more traits of the shared document default unless an owner answer asks for them, and a decision kept on “I don’t know, you decide”. The reviewer tests the argument before anything exists; the Look pass tests whether a page from this file would be designed, including a landing hero; only someone looking at the result can tell whether it shows.
 
 Read it once as a stranger. Could you build from this without asking anything? Fix what you’d have to ask.

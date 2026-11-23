@@ -11,7 +11,7 @@ Measure the result, in this order: **measurement first, model second, people las
 ## 1. Measurement
 
 ```bash
-bash <skill folder>/scripts/validate.sh <page> style/validate/<page-name> --style STYLE.md [--source <the original page>]
+bash <skill folder>/scripts/validate.sh <page> style/validate/<page-name> --style STYLE.md [--source <the original page>] [--taste <taste.md>]
 ```
 
 It writes captures at 1440 and 375, plus `report.md`. Numbers can't be self-approved: **a FAIL is a FAIL.** Fix it in the build, or in `STYLE.md` if the design is the problem, and run it again. You can't argue a FAIL away with a reason. If one can't be fixed without breaking a fixed decision, show the user that line.
@@ -26,6 +26,13 @@ What it does:
 - **The page must match the handbook.** A token with another value is `token-drift`. Colors in drawings and gradients, and text sizes, must be in `## Tokens`. Only painted colors count: a drawing's groups and lines don't report a black they never paint. Spacing off the scale is a warning.
 - **Controls stay whole.** A button or link that its box cuts through, or keeps out of view until someone scrolls the box sideways, is `control-cut-off`, even when the box scrolls. A wide table may scroll on a phone; its controls must fit. Hiding columns changes the page, so it isn't the fix in a looks-only restyle: reflow the row.
 - **The handbook comes first.** If its decisions or tokens change and the page and stylesheets don't, that's `style-after-build`, and touching files doesn't clear it. Rewording a reason needs no rebuild. Don't delete `build-record.json` from the output folder.
+- **The fonts really load.** At both widths it asks Chrome what each family rendered in. A family with no loaded web font, or text drawn in a fallback, is `font-fallback`: on another system it would look different. Ship the file or link Google Fonts.
+- **Text stays whole and clear.** Text cut off by its box (`text-clipped`), sticking out of a drawn box or the SVG shape it sits on (`text-overflow`), or crossed by a line, a shape or other text (`text-overlap`) fails, with the element and a crop in `crops/`. SVG labels count: a label wider than its rect, or a dashed route through a word, fails.
+- **The hero stands off its ground.** On a landing, a picture hero whose middle tone is under 1.6:1 against the band around it, or a type hero whose letters are under 3:1, is `hero-washed`, unless a decision that cites an owner answer or taste-file entry asks for a quiet, pale or tonal hero.
+- **Phones get their own shape.** A table of four or more columns, or wider than the screen, still a table at 375 is `table-mobile`, unless a decision says why it stays a table on a phone. A block over 900px tall at 375 and over three times its desktop height is `section-growth`. `INFO length` gives the page length at both widths.
+- **Tics are counted, never removed.** Eyebrow labels, decorative 01/02/03 numbering, a subtitle that restates its heading, a caption that restates its picture's alt, badges, status dots, glows, and any **Always hate** entry from the owner's taste file (`--taste`, default `$SALEX_TASTE` or `~/.salex-taste/taste.md`) with a Match pattern. With a handbook each is a `tic` FAIL until a decision names it (and says why) or the build drops it; without one it is a warning. Gradients stay under `unreasoned`.
+- **Copy claims only what's supported.** With `style/brief.md` beside the handbook, a number of two or more digits, an integration ("works with Slack") or a superlative ("fastest", "trusted by") that neither file contains is `unsupported-claim`. Drawings and a product mock marked `data-sample` (illustrative data in a screen, labeled as a sample on the page) are skipped.
+- **Photos are real and credited.** Each raster image needs a line under `## Photo credits` with its source URL (`photo-credit`). A handbook that chose photographs with a page that has none, or still has placeholders, is `photo-missing`.
 
 A control that was already dead before a looks-only change isn't caused by the restyle: tell the user. Look at the captures yourself too, and press Tab through the page: numbers miss things.
 

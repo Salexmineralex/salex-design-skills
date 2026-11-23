@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 
 # skill: the shared files it needs
 manifest="
-taste-brief:      references/handbook.md references/assets.md scripts/read-tokens.sh scripts/contrast.py scripts/screenshot.sh
+taste-brief:      references/handbook.md references/assets.md scripts/read-tokens.sh scripts/contrast.py scripts/screenshot.sh scripts/taste.py
 taste-directions: references/handbook.md references/assets.md scripts/contrast.py scripts/screenshot.sh
 taste-why:        references/handbook.md scripts/why-lint.py scripts/contrast.py
 taste-validate:   scripts/validate.sh scripts/why-lint.py scripts/screenshot.sh

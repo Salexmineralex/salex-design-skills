@@ -8,9 +8,19 @@ disable-model-invocation: true
 
 Write down what the user wants, in their words, and what makes it hard. **Changes:** only `style/brief.md`, `style/references/` and `style/assets/`.
 
+## The owner's taste file, before anything else
+
+Run `python3 <skill folder>/scripts/taste.py show`. It prints the owner's taste file (`$SALEX_TASTE`, or `~/.salex-taste/taste.md`): an **Always hate** and an **Always want** list, each entry with its why, date and project. If there's no file, say so and go on.
+
+- What it already answers is known: write it in the brief under **Known from owner taste** with its id (`H2`, `W1`), and **don't ask it again**. Spend the questions on what is specific to this project.
+- A project answer wins over the file. If an answer contradicts an entry, the answer goes into this project's handbook, and the file stays as it is.
+- When an answer reads as a general preference ("I never want…", "always…", "I hate…" with no tie to this product), **offer** to add it, with the question tool: the line, its why, and the project. Only on a yes run `python3 <skill folder>/scripts/taste.py add hate|want "<item>" --why "<their why>" --project "<project>" [--match "word|word"]`. Never add to it silently. `--match` is a pattern validate can find on a page (a class name, a word), only when one exists.
+
 ## Facts first
 
 Read the project: what it is, who uses it, its assets and any UI. These are facts, so look them up. Put looked-up facts in **Assumptions** only when they came from files, not from a guess about taste.
+
+List every claim the page may make under **Facts**: numbers, speeds, prices, integrations, awards, with where each came from (a file, the user's words). Copy may only claim what is there; validate fails a number, an integration or a superlative it can't find in the brief or the handbook. No invented figures, speeds, integrations or benefits.
 
 ## Thin idea: the question gate
 
@@ -29,8 +39,8 @@ Skip any the user’s message already answered. If more than five are still open
    - Warm and handmade — a soft book face, not a script pasted on for theme.
    - Loud and graphic — a heavy grotesque, tight, poster-scale.
 3. **Color vibe.** Light or dark, calm or intense, and an object, place or era that evokes the color (a 70s workshop, a swimming-pool changing room). Not a hex and not a palette.
-4. **Imagery.** Photos, illustration, type only, or a big product. Say what each costs for this product.
-5. **Anti-reference.** What would you hate to see? A competitor, a cliché of this product type, a material, a joke. This replaces “what must it never borrow”; do not ask both.
+4. **Imagery.** Photos, illustration, type only, or a big product. Say what each costs for this product. Always ask this one unless the user's message or this project's files answer it; a taste-file "always want" says what they lean to, not what this product needs. If the answer is photographs, the build uses real, license-free photos (Unsplash, Pexels, Wikimedia Commons) downloaded into the project and credited in `STYLE.md`, never placeholders, stock-looking AI images or generated noise.
+5. **Anti-reference.** What would you hate to see? A competitor, a cliché of this product type, a material, a joke. This replaces “what must it never borrow”; do not ask both. If the taste file's **Always hate** already covers the general case, ask only what is particular to this product's category, or skip it.
 6. **One feeling.** What should it leave them with? One word or a short phrase they would own, and what it must never feel like. Only if a slot remains.
 7. **Product truth.** What must be true of the product for the page to be honest? The one job. Only if a slot remains.
 8. **Borrow.** What world, material or reference should it take from? If color vibe or type character already names the world, skip this. If they have none, say you will propose readings at directions — do not pick one now.
@@ -84,6 +94,12 @@ For: <who looks at it, or "unknown">.
 Mood board: <style/references/moodboard.md, or "none yet">.
 Brand mode: <yes, with the sources read and conflicts | no | not asked yet>.
 Signature (if they named one): <the move>, or "unknown".
+
+## Known from owner taste
+- **H2:** <the entry, copied> — so not asked: <which question it answers>.
+
+## Facts
+- <each claim the page may make, with its source: "340 ports (data/ports.csv)">.
 
 ## Assumptions
 Facts from files, and choices they delegated. Never an owner why.

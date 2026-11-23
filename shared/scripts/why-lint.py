@@ -13,7 +13,11 @@ fact is "the source already did it" fails unless Source is brand, a decision kep
 on "I don't know, you decide" fails (that is an assumption, not an owner why), and
 four or more traits of the shared document default (warm off-white paper,
 monospace-led type, hairline rules, small body, no imagery) fail unless an owner
-answer asks for them.
+answer asks for them. Every font token names a font that loads everywhere first (a
+Google Fonts URL, or a shipped file with its open license, named in the file), not a
+system font like Didot or Helvetica, and ends in a generic fallback. Every photo
+credit has a source URL and a license. A decision may also rest on the owner's taste
+file ("kept (H1)"), when ## Owner taste copies that entry.
 
 Prints one line per problem. Exits 1 if there are any, 0 if the handbook is finished.
 """
@@ -22,7 +26,23 @@ import sys
 
 SECTIONS = ["Idea", "Principles", "Signature", "Decisions", "Tokens"]
 FIELDS = ["Decision", "Why", "Instead of", "Breaks if removed", "Trade-off", "Source", "Reviewed"]
-SOURCES = r"^(brief|idea|moodboard|mood board|user answer|brand|handbook|assumption)\b"
+SOURCES = r"^(brief|idea|moodboard|mood board|user answer|owner taste|brand|handbook|assumption)\b"
+# Installed with one operating system, missing on others: a page set in these falls back
+# silently on Linux, Android or Windows (or on a Mac, for the Windows ones).
+SYSTEM_FONTS = {
+    "didot", "din condensed", "din alternate", "futura", "seravek", "charter", "avenir",
+    "avenir next", "avenir next condensed", "helvetica", "helvetica neue", "palatino",
+    "georgia", "optima", "gill sans", "baskerville", "big caslon", "bodoni 72", "cochin",
+    "copperplate", "hoefler text", "american typewriter", "rockwell", "menlo", "monaco",
+    "sf pro", "sf pro display", "sf pro text", "sf mono", "new york", "-apple-system",
+    "blinkmacsystemfont", "segoe ui", "calibri", "cambria", "candara", "consolas",
+    "constantia", "corbel", "franklin gothic medium", "tahoma", "verdana", "trebuchet ms",
+    "arial", "arial narrow", "impact", "times new roman", "times", "courier new", "lucida grande",
+}
+GENERIC_FONTS = {"serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif",
+                 "ui-sans-serif", "ui-monospace", "ui-rounded", "math", "emoji"}
+OPEN_LICENSE = re.compile(r"\b(OFL|SIL Open Font License|Open Font License|Apache|UFL|Ubuntu Font Licen[cs]e|CC0|public domain)\b", re.I)
+PHOTO_LICENSE = re.compile(r"\b(CC0|CC BY(?:-SA)?(?: \d\.\d)?|public domain|Unsplash License|Pexels License|Pixabay License)\b", re.I)
 FASHION = re.compile(
     r"\b(looks? (modern|clean|sleek|nice|good|premium|professional)|feels? (modern|clean|sleek|premium)"
     r"|it'?s modern|on[- ]trend|trendy|everyone|everybody|popular|industry standard|best practice"
@@ -129,6 +149,52 @@ def document_default(text, body):
     )
 
 
+def font_problems(text, tokens):
+    """Every font token names a font that loads everywhere, with a source and a fallback."""
+    problems = []
+    for line in tokens.splitlines():
+        m = re.match(r"\s*(--font[\w-]*)\s*:\s*([^;]+);(.*)$", line, flags=re.I)
+        if not m or re.search(r"/\*\s*brand\b", m.group(3)):
+            continue
+        name, stack = m.group(1), [f.strip().strip("\"'") for f in m.group(2).split(",")]
+        first = stack[0]
+        if first.lower() in GENERIC_FONTS:
+            problems.append(f"token {name} starts with the generic {first}; name the font it should be, then the fallback")
+            continue
+        if first.lower() in SYSTEM_FONTS:
+            problems.append(
+                f'token {name}: "{first}" is a system font, missing on other systems; name a web font '
+                "(Google Fonts, or a file shipped with the page under an open license) first"
+            )
+            continue
+        if len(stack) < 2 or stack[-1].lower() not in GENERIC_FONTS:
+            problems.append(f"token {name} needs a fallback stack ending in a generic family (serif, sans-serif, monospace)")
+        plus = first.replace(" ", "+")
+        google = re.search(r"fonts\.googleapis\.com/\S*family=(" + re.escape(plus) + "|" + re.escape(first.replace(" ", "%20")) + r")\b", text, flags=re.I)
+        shipped = any(
+            first.lower() in l.lower() and re.search(r"\.(woff2?|ttf|otf)\b", l, flags=re.I) and OPEN_LICENSE.search(l)
+            for l in text.splitlines()
+        )
+        if not (google or shipped):
+            problems.append(
+                f'token {name}: "{first}" has no web source; give its Google Fonts URL, or the shipped '
+                "file and its open license on one line"
+            )
+    return problems
+
+
+def credit_problems(body):
+    problems = []
+    for line in body.get("Photo credits", "").splitlines():
+        if not line.strip().startswith("-"):
+            continue
+        if not re.search(r"https?://", line):
+            problems.append(f"photo credit without a source URL: {line.strip()[:70]}")
+        elif not PHOTO_LICENSE.search(line):
+            problems.append(f"photo credit without a license: {line.strip()[:70]}")
+    return problems
+
+
 def sections(text):
     found = {}
     order = []
@@ -201,13 +267,17 @@ def check(text):
         if source and not re.match(SOURCES, source, flags=re.I):
             problems.append(f"{title}: Source must be the brief, the moodboard, a user answer, the brand, the handbook or an assumption")
         reviewed = fields.get("Reviewed", "").strip().rstrip(".").lower()
-        kept = re.fullmatch(r"kept(?: \(q(\d+)\))?", reviewed)
+        kept = re.fullmatch(r"kept(?: \((q\d+|h\d+|w\d+)\))?", reviewed)
         if reviewed and not reviewed.startswith("kept"):
             problems.append(f"{title}: unresolved; ask the user or go back to the brief before building")
         elif reviewed and not kept:
-            problems.append(f'{title}: Reviewed must be "kept" or "kept (Q1)"; move the history to your notes')
+            problems.append(f'{title}: Reviewed must be "kept", "kept (Q1)" or "kept (H1)"; move the history to your notes')
         elif kept and kept.group(1):
-            cited.append((title, kept.group(1)))
+            ref = kept.group(1).upper()
+            if ref.startswith("Q"):
+                cited.append((title, ref[1:]))
+            elif not re.search(r"^- \*\*" + ref + r":\*\*", body.get("Owner taste", ""), flags=re.M):
+                problems.append(f"{title}: kept on {ref}, but ## Owner taste doesn't copy that entry from the taste file")
         if "unresolved" in why.lower():
             problems.append(f"{title}: Why is unresolved")
 
@@ -224,6 +294,8 @@ def check(text):
     flagged = document_default(text, body)
     if flagged:
         problems.append(flagged)
+    problems += font_problems(text, body.get("Tokens", ""))
+    problems += credit_problems(body)
     if len(questions) > MAX_QUESTIONS:
         problems.append(
             f"{len(questions)} questions asked; the limit is {MAX_QUESTIONS} (five at the brief, one at the direction pick). The brief is empty: go back to it"

@@ -14,8 +14,8 @@ A bookish serif on warm paper, like a printed almanac, with one coral action the
 ## Decisions
 
 ### D1. Serif text on warm paper
-- **Decision:** Georgia on sand #f6efe3 with navy ink #12304a.
-- **Why:** skippers trust printed almanacs, and a bookish serif on paper carries that trust while staying legible in low dawn light.
+- **Decision:** Lora on sand #f6efe3 with navy ink #12304a; Lora ships with the page as fonts/lora-latin.woff2 (SIL OFL 1.1, fonts/OFL.txt), falling back to Georgia, then serif.
+- **Why:** skippers trust printed almanacs, and a bookish serif on paper carries that trust while staying legible in low dawn light; shipping the file means the same serif on every phone, and Georgia is the nearest serif a slow connection shows first.
 - **Instead of:** a neutral sans on white, which would read as one more weather app and lose the almanac's trust.
 - **Breaks if removed:** the page stops feeling like a reference skippers already rely on.
 - **Trade-off:** less compact than a sans, so tables take more room.
@@ -49,6 +49,6 @@ A bookish serif on warm paper, like a printed almanac, with one coral action the
   --color-muted: #6b5f4c; /* D2 */
   --color-white: #ffffff; /* D2 */
   --color-rule: #d9cdb6; /* D2 */
-  --font-text: Georgia, serif; /* D1 */
+  --font-text: Lora, Georgia, serif; /* D1 */
 }
 ```
