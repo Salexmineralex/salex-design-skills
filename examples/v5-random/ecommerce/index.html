@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carbo — old editions of the essayists</title>
+  <style>
+    @font-face { font-family: "Instrument Serif"; src: url(fonts/instrument-serif-normal-400.woff2) format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Instrument Serif"; src: url(fonts/instrument-serif-italic-400.woff2) format("woff2"); font-style: italic; font-weight: 400; font-display: swap; }
+    @font-face { font-family: Newsreader; src: url(fonts/newsreader-normal-400-600.woff2) format("woff2"); font-style: normal; font-weight: 400 600; font-display: swap; }
+    :root {
+      --font-display: "Instrument Serif", Georgia, serif;
+      --font-text: Newsreader, Georgia, serif;
+      --text-small: 15px; --text-body: 18px; --text-lead: 22px; --text-price: 28px; --text-head: 40px; --text-name-phone: 88px; --text-name: 168px;
+      --color-ground: #161412; --color-band: #221f1b; --color-ink: #eee6d4; --color-note: #b3a891; --color-gilt: #c9a25a; --color-gilt-hover: #b08a45; --color-mat: #f3f1ec; --color-rule: #3a342d;
+      --mat: 12px; --mat-phone: 8px;
+      --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 40px; --space-5: 64px; --space-6: 96px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--color-ground); color: var(--color-ink); font: var(--text-body)/1.55 var(--font-text); }
+    a { color: var(--color-ink); }
+    a:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+    .top { display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: var(--space-2) var(--space-3); }
+    .top a { display: inline-block; padding: 12px 0; }
+    .mark { font: var(--text-lead)/1 var(--font-display); text-decoration: none; }
+    main { max-width: 1200px; margin: 0 auto; padding: 0 var(--space-3); }
+
+    .stage { text-align: center; padding-bottom: var(--space-6); }
+    h1 { font: 400 var(--text-name)/0.9 var(--font-display); margin: 0; letter-spacing: -0.01em; }
+    .lede { font: italic var(--text-lead)/1.3 var(--font-display); color: var(--color-note); margin: var(--space-1) 0 var(--space-4); }
+    .plate { margin: 0 auto; }
+    .plate img { display: block; width: 100%; height: auto; border: var(--mat) solid var(--color-mat); background: var(--color-mat); }
+    .plate figcaption { font-size: var(--text-small); color: var(--color-note); margin-top: var(--space-1); text-align: left; }
+    .stage .plate { max-width: 760px; }
+    .buy { display: flex; justify-content: center; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin: var(--space-4) 0 0; font-size: var(--text-price); }
+    .action { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-3); background: var(--color-gilt); color: var(--color-ground); border-radius: 4px; font: 600 var(--text-body)/1 var(--font-text); text-decoration: none; }
+    .action:hover { background: var(--color-gilt-hover); }
+
+    h2 { font: italic 400 var(--text-head)/1.1 var(--font-display); margin: 0 0 var(--space-3); }
+    h3 { font: 400 var(--text-price)/1.15 var(--font-display); margin: 0 0 var(--space-1); }
+    .order { border-top: 1px solid var(--color-rule); padding: var(--space-5) 0; }
+    .ladder { display: flex; align-items: baseline; gap: var(--space-3); }
+    .ladder .step { flex: 1 1 0; }
+    .ladder .step p { margin: 0; color: var(--color-note); }
+    .then { font: italic var(--text-head)/1 var(--font-display); color: var(--color-gilt); margin: 0; }
+
+    .shelf-section { border-top: 1px solid var(--color-rule); padding: var(--space-5) 0; }
+    .note { color: var(--color-note); font-style: italic; margin: 0 0 var(--space-3); }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font: 600 var(--text-small)/1.4 var(--font-text); color: var(--color-note); padding: var(--space-1) var(--space-2) var(--space-1) 0; border-bottom: 1px solid var(--color-rule); }
+    td { padding: var(--space-2) var(--space-2) var(--space-2) 0; border-bottom: 1px solid var(--color-rule); vertical-align: baseline; }
+    td.title a { font: var(--text-lead)/1.2 var(--font-display); }
+    td.price { font-size: var(--text-lead); }
+
+    .standing { display: grid; grid-template-columns: 5fr 6fr; gap: var(--space-5); align-items: center; background: var(--color-band); padding: var(--space-5); margin: 0 calc(-1 * var(--space-3)); }
+    .standing p { margin: 0 0 var(--space-3); }
+    footer { max-width: 1200px; margin: 0 auto; padding: var(--space-5) var(--space-3); color: var(--color-note); font-size: var(--text-small); }
+    footer p { margin: 0 0 var(--space-1); max-width: 60ch; }
+    footer a { color: var(--color-note); }
+
+    @media (max-width: 700px) {
+      h1 { font-size: var(--text-name-phone); }
+      .plate img { border-width: var(--mat-phone); }
+      .buy { font-size: var(--text-lead); }
+      .ladder { flex-direction: column; gap: var(--space-1); }
+      .then { font-size: var(--text-price); }
+      table, tbody, tr, td { display: block; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      tr { border-bottom: 1px solid var(--color-rule); padding: var(--space-2) 0; }
+      td { border: 0; padding: 0; }
+      td.author { color: var(--color-note); font-size: var(--text-small); }
+      td.year, td.cond, td.price { display: inline; font-size: var(--text-small); color: var(--color-note); }
+      td.year::after, td.cond::after { content: " · "; }
+      td.price { color: var(--color-ink); font-size: var(--text-body); }
+      td.title a { display: inline-block; padding: 10px 0; }
+      .standing { grid-template-columns: 1fr; gap: var(--space-3); padding: var(--space-4) var(--space-3); }
+    }
+  </style>
+</head>
+<body data-landing>
+  <header class="top">
+    <a class="mark" href="#top">Carbo</a>
+    <a href="#shelf">The shelf</a>
+  </header>
+  <main>
+    <section class="stage" id="top" data-hero>
+      <h1>Carbo</h1>
+      <p class="lede">Old editions of the essayists you already read in paperback.</p>
+      <figure class="plate">
+        <img src="photos/old-books-stack.jpg" width="1600" height="1491" alt="Four old volumes stacked: tan and red spines with gilt, the bottom one in marbled boards">
+        <figcaption>Photograph by Ch. Maderthoner, CC0. The kind of volume Carbo sells, not a listed copy.</figcaption>
+      </figure>
+      <p class="buy"><span>Volumes from €18 to €40</span> <a class="action" href="#shelf">See the shelf</a></p>
+    </section>
+
+    <section class="order" aria-labelledby="order-title">
+      <h2 id="order-title">Three ways in, in the order you'd read them</h2>
+      <div class="ladder">
+        <div class="step"><h3>A single volume</h3><p>Choose it from the shelf below.</p></div>
+        <p class="then">then</p>
+        <div class="step"><h3>A run of five</h3><p>Chosen for you, for €110.</p></div>
+        <p class="then">then</p>
+        <div class="step"><h3>The standing order</h3><p>One volume every month at €22. Stop any time.</p></div>
+      </div>
+    </section>
+
+    <section class="shelf-section" id="shelf" aria-labelledby="shelf-title">
+      <h2 id="shelf-title">The shelf</h2>
+      <p class="note">Years are the first edition of each work. Prices and conditions are for this sample.</p>
+      <table>
+        <thead><tr><th>Author</th><th>Title</th><th>First edition</th><th>Condition</th><th>Price</th></tr></thead>
+        <tbody>
+          <tr><td class="author">Charles Lamb</td><td class="title"><a href="#lamb">Essays of Elia</a></td><td class="year">1823</td><td class="cond">boards rubbed, text clean</td><td class="price">€40</td></tr>
+          <tr><td class="author">William Hazlitt</td><td class="title"><a href="#hazlitt">Table-Talk</a></td><td class="year">1821</td><td class="cond">spine faded, a reader's pencil</td><td class="price">€36</td></tr>
+          <tr><td class="author">Ralph Waldo Emerson</td><td class="title"><a href="#emerson">Essays</a></td><td class="year">1841</td><td class="cond">cloth worn at the corners</td><td class="price">€28</td></tr>
+          <tr><td class="author">Michel de Montaigne, tr. Charles Cotton</td><td class="title"><a href="#montaigne">Essays</a></td><td class="year">1685</td><td class="cond">a later reprint, foxed</td><td class="price">€24</td></tr>
+          <tr><td class="author">Virginia Woolf</td><td class="title"><a href="#woolf">The Common Reader</a></td><td class="year">1925</td><td class="cond">jacket missing, tight</td><td class="price">€18</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="standing" aria-labelledby="standing-title">
+      <figure class="plate">
+        <img src="photos/bookshop-stacks.jpg" width="1600" height="1067" alt="A narrow aisle between towers of old books stacked to the ceiling">
+        <figcaption>Photograph by Eli Francis, CC0. Not Carbo's room; the kind of pile a month's volume comes from.</figcaption>
+      </figure>
+      <div>
+        <h2 id="standing-title">The standing order</h2>
+        <p>One volume every month for €22, wrapped in board and paper. Return any of them within 14 days, and stop whenever you like.</p>
+        <a class="action" href="#standing">Start the standing order</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <p>Carbo is a sample shop. Prices and conditions are invented; titles and first-edition years are real.</p>
+    <p>Photographs: <a href="https://commons.wikimedia.org/wiki/File:Old_Books_02.JPG">Ch. Maderthoner, CC0</a> and <a href="https://commons.wikimedia.org/wiki/File:Old_books_(Unsplash).jpg">Eli Francis, CC0</a>, via Wikimedia Commons. Type: Instrument Serif and Newsreader, SIL Open Font License.</p>
+  </footer>
+</body>
+</html>

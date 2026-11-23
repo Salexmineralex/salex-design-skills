@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rackside — run a Scrabble club night</title>
+  <style>
+    @font-face { font-family: "Bricolage Grotesque"; src: url(fonts/bricolage-normal-400-800.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+    @font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-normal-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+    @font-face { font-family: "Atkinson Hyperlegible"; src: url(fonts/atkinson-normal-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+    :root {
+      --font-display: "Bricolage Grotesque", "Arial Black", sans-serif;
+      --font-text: "Atkinson Hyperlegible", Verdana, sans-serif;
+      --text-label: 15px; --text-body: 18px; --text-lead: 22px; --text-slide: 28px; --text-head: 40px; --text-tile-phone: 52px; --text-tile: 96px;
+      --color-hall: #14161f; --color-panel: #1f2230; --color-beam: #f4f1e8; --color-note: #a9adbd; --color-maple: #e7c27d; --color-tile-ink: #1b1712; --color-tile-edge: #b88f4a; --color-signal: #ff7a45; --color-signal-hover: #ff9466; --color-rule: #2c3042;
+      --radius-tile: 6px;
+      --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 40px; --space-5: 64px; --space-6: 96px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--color-hall); color: var(--color-beam); font: var(--text-body)/1.5 var(--font-text); }
+    a { color: var(--color-beam); }
+    a:focus-visible { outline: 3px solid var(--color-beam); outline-offset: 3px; }
+    .top { display: flex; justify-content: space-between; align-items: center; max-width: 1120px; margin: 0 auto; padding: var(--space-2) var(--space-3); }
+    .top a { display: inline-block; padding: 12px 0; }
+    .mark { font: 800 var(--text-lead)/1 var(--font-display); text-decoration: none; }
+    main { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-3); }
+
+    .poster { padding: var(--space-4) 0 var(--space-6); }
+    h1 { margin: 0; display: grid; gap: var(--space-3); justify-content: start; }
+    .rack { position: relative; isolation: isolate; display: flex; gap: 12px; padding: 0 12px 16px; }
+    .rack::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: 48px; background: var(--color-tile-edge); border-radius: var(--radius-tile); }
+    .tile { position: relative; width: 180px; height: 180px; display: grid; place-items: center; background: var(--color-maple); color: var(--color-tile-ink); border-radius: var(--radius-tile); border-bottom: 6px solid var(--color-tile-edge); font: 800 var(--text-tile)/1 var(--font-display); }
+    .tile small { position: absolute; right: 12px; bottom: 8px; font: 700 var(--text-lead)/1 var(--font-text); }
+    .lede { font-size: var(--text-lead); max-width: 34em; margin: var(--space-4) 0 var(--space-3); }
+    .action { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-3); background: var(--color-signal); color: var(--color-hall); border-radius: var(--radius-tile); font: 700 var(--text-body)/1 var(--font-text); text-decoration: none; }
+    .action:hover { background: var(--color-signal-hover); }
+
+    h2 { font: 800 var(--text-head)/1.05 var(--font-display); margin: 0 0 var(--space-3); }
+    section + section { border-top: 1px solid var(--color-rule); }
+    .wall { padding: var(--space-5) 0; }
+    .slide { aspect-ratio: 16 / 9; background: var(--color-beam); color: var(--color-hall); padding: var(--space-4) var(--space-5); display: flex; flex-direction: column; }
+    .division { font: 700 var(--text-label)/1.2 var(--font-text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-tile-edge); margin: 0 0 var(--space-1); }
+    .slide .division { color: var(--color-tile-ink); }
+    .slide h3 { font: 800 var(--text-tile-phone)/1 var(--font-display); margin: 0 0 var(--space-3); }
+    .slide table { font-size: var(--text-head); }
+    .slide td { padding: var(--space-1) var(--space-4) var(--space-1) 0; border-bottom: 2px solid var(--color-hall); }
+    .wall .note { color: var(--color-note); margin: var(--space-2) 0 0; }
+
+    .night { padding: var(--space-5) 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); }
+    dl { margin: 0; }
+    dt { font: 800 var(--text-lead)/1.2 var(--font-display); color: var(--color-maple); }
+    dd { margin: 0 0 var(--space-3); color: var(--color-beam); }
+    .standings h3 { font: 800 var(--text-slide)/1.1 var(--font-display); margin: 0 0 var(--space-2); }
+    .standings table { width: 100%; border-collapse: collapse; }
+    .standings th { text-align: left; color: var(--color-note); font-weight: 400; font-size: var(--text-label); padding: 0 var(--space-2) var(--space-1) 0; border-bottom: 1px solid var(--color-rule); }
+    .standings td { padding: 12px var(--space-2) 12px 0; border-bottom: 1px solid var(--color-rule); }
+    .standings .rank { font-weight: 700; color: var(--color-maple); }
+    .record { display: none; }
+
+    .price { padding: var(--space-5) 0 var(--space-6); }
+    .price p { font-size: var(--text-lead); margin: 0 0 var(--space-3); }
+    footer { max-width: 1120px; margin: 0 auto; padding: var(--space-4) var(--space-3); color: var(--color-note); font-size: var(--text-label); border-top: 1px solid var(--color-rule); }
+    footer p { margin: 0 0 var(--space-1); }
+
+    @media (max-width: 900px) {
+      main, .top { padding-left: var(--space-2); padding-right: var(--space-2); }
+      .tile { width: 75px; height: 75px; font-size: var(--text-tile-phone); border-bottom-width: 4px; }
+      .tile small { right: 4px; bottom: 4px; font-size: var(--text-label); }
+      .rack { gap: 8px; padding: 0 8px 24px; }
+      .rack::after { height: 40px; }
+      h1 { gap: var(--space-3); }
+      .poster { padding: var(--space-3) 0 var(--space-5); }
+      .slide { aspect-ratio: auto; padding: var(--space-3); }
+      .slide h3 { font-size: var(--text-slide); }
+      .slide table { font-size: var(--text-body); }
+      .slide td:nth-child(3) { display: none; }
+      .slide td { padding-right: var(--space-2); }
+      .night { grid-template-columns: 1fr; gap: var(--space-4); }
+      .standings .won, .standings .lost, .standings .spread, .standings .next { display: none; }
+      .record { display: table-cell; }
+    }
+  </style>
+</head>
+<body data-landing>
+  <header class="top">
+    <a class="mark" href="#top">Rackside</a>
+    <a href="#price">Price</a>
+  </header>
+  <main>
+    <section class="poster" id="top" data-hero>
+      <h1 aria-label="Rackside">
+        <span class="rack" aria-hidden="true"><span class="tile">R<small>1</small></span><span class="tile">A<small>1</small></span><span class="tile">C<small>3</small></span><span class="tile">K<small>5</small></span></span>
+        <span class="rack" aria-hidden="true"><span class="tile">S<small>1</small></span><span class="tile">I<small>1</small></span><span class="tile">D<small>2</small></span><span class="tile">E<small>1</small></span></span>
+      </h1>
+      <p class="lede">Runs your Scrabble club's tournament night: divisions, pairings each round, results, and standings on the hall's projector.</p>
+      <a class="action" href="#price">Run your next club night</a>
+    </section>
+
+    <section class="wall" aria-labelledby="wall-title">
+      <h2 id="wall-title">What the hall sees</h2>
+      <div class="slide" data-sample>
+        <p class="division">Division A</p>
+        <h3>Round 4 pairings</h3>
+        <table>
+          <tr><td>Table 1</td><td>Ines Okafor</td><td>v</td><td>Marek Duda</td></tr>
+          <tr><td>Table 2</td><td>Ade Bello</td><td>v</td><td>Sol Ferreira</td></tr>
+          <tr><td>Table 3</td><td>Ruth Lam</td><td>v</td><td>Kofi Mensah</td></tr>
+        </table>
+      </div>
+      <p class="note">A sample slide with invented names. It changes on the wall as results are entered.</p>
+    </section>
+
+    <section class="night" aria-labelledby="night-title">
+      <div>
+        <h2 id="night-title">One evening, in order</h2>
+        <dl>
+          <dt>Check-in</dt><dd>Mark who came, and who left early.</dd>
+          <dt>Divisions</dt><dd>Split the room by rating, so close games stay close.</dd>
+          <dt>Pairings</dt><dd>Swiss or King of the Hill, round after round.</dd>
+          <dt>Results</dt><dd>Type the scores in; the slide on the wall follows.</dd>
+        </dl>
+      </div>
+      <div class="standings" data-sample>
+        <p class="division">Division A</p>
+        <h3>Standings after round 3</h3>
+        <table>
+          <thead><tr><th>#</th><th>Player</th><th class="won">Won</th><th class="lost">Lost</th><th class="spread">Spread</th><th class="next">Next</th><th class="record">Record</th></tr></thead>
+          <tbody>
+            <tr><td class="rank">1</td><td>Ines Okafor</td><td class="won">3</td><td class="lost">0</td><td class="spread">+212</td><td class="next">Table 1</td><td class="record">3–0</td></tr>
+            <tr><td class="rank">2</td><td>Ade Bello</td><td class="won">2</td><td class="lost">1</td><td class="spread">+97</td><td class="next">Table 2</td><td class="record">2–1</td></tr>
+            <tr><td class="rank">3</td><td>Ruth Lam</td><td class="won">2</td><td class="lost">1</td><td class="spread">+41</td><td class="next">Table 3</td><td class="record">2–1</td></tr>
+            <tr><td class="rank">4</td><td>Marek Duda</td><td class="won">1</td><td class="lost">2</td><td class="spread">−18</td><td class="next">Table 1</td><td class="record">1–2</td></tr>
+            <tr><td class="rank">5</td><td>Kofi Mensah</td><td class="won">1</td><td class="lost">2</td><td class="spread">−60</td><td class="next">Table 3</td><td class="record">1–2</td></tr>
+            <tr><td class="rank">6</td><td>Sol Ferreira</td><td class="won">0</td><td class="lost">3</td><td class="spread">−272</td><td class="next">Table 2</td><td class="record">0–3</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="price" id="price" aria-labelledby="price-title">
+      <h2 id="price-title">Price</h2>
+      <p>Free for one club night a month. €9 a month for every night. It runs in the browser on the laptop you already bring.</p>
+      <a class="action" href="#top">Run your next club night</a>
+    </section>
+  </main>
+  <footer>
+    <p>Rackside is a sample product. Names, ratings and results are invented.</p>
+    <p>Type: Bricolage Grotesque and Atkinson Hyperlegible, SIL Open Font License, shipped with the page.</p>
+  </footer>
+</body>
+</html>

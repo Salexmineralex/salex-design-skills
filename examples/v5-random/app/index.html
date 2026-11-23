@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trailing — a log for trail stewards</title>
+  <style>
+    @font-face { font-family: Overpass; src: url(fonts/overpass-normal-400-800.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
+    :root {
+      --font-text: Overpass, Arial, sans-serif;
+      --text-small: 15px; --text-body: 18px; --text-lead: 22px; --text-card: 28px; --text-head: 44px; --text-sign-phone: 56px; --text-sign: 120px;
+      --color-ground: #f1e6cc; --color-card: #fbf5e6; --color-ink: #3b2a1e; --color-note: #6b5644; --color-rule: #d2c3a2; --color-flag: #ff6a13; --color-flag-ink: #1c140e; --color-flag-hover: #e85d0c;
+      --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 40px; --space-5: 64px; --space-6: 96px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--color-ground); color: var(--color-ink); font: var(--text-body)/1.5 var(--font-text); }
+    a { color: var(--color-ink); }
+    a:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+    .top { display: flex; justify-content: space-between; align-items: center; padding: var(--space-1) var(--space-3); }
+    .top a { display: inline-block; padding: 12px 0; font-weight: 800; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-3); }
+
+    .hero { position: relative; }
+    .hero img { display: block; width: 100%; height: 80vh; min-height: 420px; object-fit: cover; }
+    .sign { position: absolute; left: var(--space-5); bottom: var(--space-5); background: var(--color-ink); color: var(--color-ground); padding: var(--space-3) var(--space-4) var(--space-2); border: 8px solid var(--color-note); border-radius: 4px; }
+    h1 { font: 800 var(--text-sign)/0.9 var(--font-text); letter-spacing: 0.02em; margin: 0; }
+    .sign p { margin: var(--space-1) 0 0; font-weight: 800; letter-spacing: 0.06em; }
+    .under { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); flex-wrap: wrap; padding: var(--space-4) 0 var(--space-6); }
+    .under p { font-size: var(--text-lead); max-width: 32em; margin: 0; }
+    .action { display: inline-flex; align-items: center; min-height: 52px; padding: 0 var(--space-3); background: var(--color-flag); color: var(--color-flag-ink); border-radius: 2px; font: 800 var(--text-body)/1 var(--font-text); text-decoration: none; }
+    .action:hover { background: var(--color-flag-hover); }
+
+    h2 { font: 800 var(--text-head)/1.05 var(--font-text); margin: 0 0 var(--space-3); }
+    section.band { border-top: 2px solid var(--color-rule); padding: var(--space-5) 0; }
+    .entry { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-5); align-items: start; }
+    .card { background: var(--color-card); border: 2px solid var(--color-rule); padding: var(--space-3); }
+    .card h3 { font: 800 var(--text-card)/1.1 var(--font-text); margin: 0 0 var(--space-2); }
+    .card dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1) var(--space-3); margin: 0; }
+    .card dt { color: var(--color-note); }
+    .card dd { margin: 0; font-weight: 800; }
+    .tag svg { display: block; width: 100%; max-width: 420px; height: auto; }
+    .tag figcaption, .photo figcaption { color: var(--color-note); font-size: var(--text-small); margin-top: var(--space-1); }
+
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; color: var(--color-note); font-weight: 400; font-size: var(--text-small); padding: 0 var(--space-2) var(--space-1) 0; border-bottom: 2px solid var(--color-ink); }
+    td { padding: 12px var(--space-2) 12px 0; border-bottom: 1px solid var(--color-rule); }
+    td.seg { font-weight: 800; }
+
+    .crew { display: grid; grid-template-columns: 3fr 2fr; gap: var(--space-5); align-items: end; }
+    .photo { margin: 0; }
+    .photo img { display: block; width: 100%; height: auto; }
+    .crew p { margin: 0 0 var(--space-2); }
+    .repair { margin-top: var(--space-5); max-width: 720px; }
+
+    footer { border-top: 2px solid var(--color-rule); padding: var(--space-4) 0; color: var(--color-note); font-size: var(--text-small); }
+    footer p { margin: 0 0 var(--space-1); max-width: 70ch; }
+    footer a { color: var(--color-note); }
+
+    @media (max-width: 760px) {
+      .top { padding: var(--space-1) var(--space-2); }
+      .wrap { padding: 0 var(--space-2); }
+      .hero img { height: 72vh; min-height: 0; }
+      .sign { left: var(--space-2); bottom: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-1); border-width: 6px; }
+      h1 { letter-spacing: 0; }
+      h1 { font-size: var(--text-sign-phone); }
+      .sign p { font-size: var(--text-small); }
+      .under { padding: var(--space-3) 0 var(--space-5); }
+      h2 { font-size: var(--text-card); }
+      .entry, .crew { grid-template-columns: 1fr; gap: var(--space-3); }
+      table, tbody, tr, td { display: block; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+      tr { background: var(--color-card); border: 2px solid var(--color-rule); padding: var(--space-2); margin-bottom: var(--space-1); }
+      td { border: 0; padding: 0; }
+      td.seg { font-size: var(--text-lead); margin-bottom: 4px; }
+      td.kind, td.len, td.date, td.state { display: inline; color: var(--color-note); }
+      td.kind::after, td.len::after, td.date::after { content: " · "; }
+      td.state { color: var(--color-ink); font-weight: 800; }
+    }
+  </style>
+</head>
+<body data-landing>
+  <header class="top">
+    <a href="#top">Trailing</a>
+    <a href="#free">Free for groups</a>
+  </header>
+  <main id="top">
+    <section class="hero" data-hero>
+      <img src="photos/trail-iceland.jpg" width="1600" height="1067" alt="A dirt trail running straight across a moss and lava plain under a clear sky">
+      <div class="sign">
+        <h1>TRAILING</h1>
+        <p>A LOG FOR TRAIL STEWARDS</p>
+      </div>
+    </section>
+    <div class="wrap">
+      <div class="under">
+        <p>Log the damage where you find it, even with no signal, and leave a tag on the post so the next steward finds the record.</p>
+        <a class="action" href="#free">Get Trailing for your group</a>
+      </div>
+
+      <section class="band" aria-labelledby="entry-title">
+        <h2 id="entry-title">One entry, one tag</h2>
+        <div class="entry" data-sample>
+          <div class="card">
+            <h3>Lower switchbacks, bend 3</h3>
+            <dl>
+              <dt>Damage</dt><dd>shortcut across the bend</dd>
+              <dt>Length</dt><dd>14 m</dd>
+              <dt>Photo</dt><dd>attached on the trail</dd>
+              <dt>Tag</dt><dd>T-0412, on the post above the bend</dd>
+              <dt>Uploaded</dt><dd>back at the trailhead</dd>
+            </dl>
+          </div>
+          <figure class="tag" style="margin:0">
+            <svg viewBox="0 0 300 180" role="img" aria-label="A cream sticker tag with an orange stripe, code T-0412 and the segment Lower switchbacks, bend 3">
+              <rect x="3" y="3" width="294" height="174" rx="10" fill="#fbf5e6" stroke="#3b2a1e" stroke-width="6"/>
+              <rect x="6" y="6" width="288" height="34" rx="6" fill="#ff6a13"/>
+              <text x="150" y="29" text-anchor="middle" font-family="Overpass, Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="1" fill="#1c140e">SCAN TO OPEN THE RECORD</text>
+              <text x="150" y="104" text-anchor="middle" font-family="Overpass, Arial, sans-serif" font-weight="800" font-size="44" fill="#3b2a1e">T-0412</text>
+              <text x="150" y="146" text-anchor="middle" font-family="Overpass, Arial, sans-serif" font-size="18" fill="#3b2a1e">Lower switchbacks, bend 3</text>
+            </svg>
+            <figcaption>The sticker the entry printed, for the post above the bend. A sample code.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="band" aria-labelledby="season-title">
+        <h2 id="season-title">The season so far</h2>
+        <table data-sample>
+          <thead><tr><th>Segment</th><th>Damage</th><th>Length</th><th>Logged</th><th>State</th></tr></thead>
+          <tbody>
+            <tr><td class="seg">Lower switchbacks, bend 3</td><td class="kind">shortcut</td><td class="len">14 m</td><td class="date">14 June</td><td class="state">open</td></tr>
+            <tr><td class="seg">Lower switchbacks, bend 5</td><td class="kind">shortcut</td><td class="len">9 m</td><td class="date">14 June</td><td class="state">repaired</td></tr>
+            <tr><td class="seg">Creek crossing</td><td class="kind">washout</td><td class="len">6 m</td><td class="date">21 June</td><td class="state">open</td></tr>
+            <tr><td class="seg">Ridge spur</td><td class="kind">braiding</td><td class="len">30 m</td><td class="date">5 July</td><td class="state">planned</td></tr>
+            <tr><td class="seg">Upper meadow</td><td class="kind">fallen tree</td><td class="len">3 m</td><td class="date">12 July</td><td class="state">cleared</td></tr>
+          </tbody>
+        </table>
+        <figure class="photo repair">
+          <img src="photos/gabion-edge.jpg" width="1600" height="1200" alt="A wire-mesh basket of stones holding the edge of a gravel trail beside ferns">
+          <figcaption>What a planned repair can become: a gabion edge at Munson Creek Falls, Oregon. Photograph by Ian Poellet, CC BY-SA 4.0. Not logged with Trailing.</figcaption>
+        </figure>
+      </section>
+
+      <section class="band crew" aria-labelledby="crew-title">
+        <figure class="photo">
+          <img src="photos/trail-crew-bryce.jpg" width="1600" height="1090" alt="Black and white photograph of a crew building a stone wall along a steep trail">
+          <figcaption>Trail maintenance and erosion prevention at Bryce Canyon, from a nitrate negative in the park's archive. Photograph by Maurice N. Cope, public domain.</figcaption>
+        </figure>
+        <div>
+          <h2 id="crew-title">The notebook's job, with a tag</h2>
+          <p>Before phones, this record lived in notebooks and in knots of flagging tape. Trailing keeps the notebook's job and adds the tag, so the next crew finds the spot without the person who found it.</p>
+        </div>
+      </section>
+
+      <section class="band" id="free" aria-labelledby="free-title">
+        <h2 id="free-title">Free for volunteer groups</h2>
+        <a class="action" href="#top">Get Trailing for your group</a>
+      </section>
+
+      <footer>
+        <p>Trailing is a sample app. The entry, the tag code and the season's log are invented.</p>
+        <p>Photographs via Wikimedia Commons: <a href="https://commons.wikimedia.org/wiki/File:Path,_Hiking_trail_from_Dettifoss_to_%C3%81sbyrgi,_Iceland_04.jpg">trail by Michal Klajban</a> and <a href="https://commons.wikimedia.org/wiki/File:Erosion_control_1_-_Munson_Creek_Falls_SNS_Oregon.jpg">gabion edge by Ian Poellet</a>, both <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:Nitrate_negative_of_trail_maintenance_and_erosion_prevention_in_BRCA._Four_men_working._;_BRCA_Museum_and_Archives_Image_(d2d1ef6d82214d82a5b5fd60866a28e2).tif">trail crew by Maurice N. Cope</a>, public domain. Type: Overpass, SIL Open Font License.</p>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

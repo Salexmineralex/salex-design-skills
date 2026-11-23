@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Directions — Rackside</title>
+  <style>
+    @font-face { font-family: "Bricolage Grotesque"; src: url(../fonts/bricolage-normal-400-800.woff2) format("woff2"); font-weight: 400 800; }
+    @font-face { font-family: "Atkinson Hyperlegible"; src: url(../fonts/atkinson-normal-400.woff2) format("woff2"); font-weight: 400; }
+    body { margin: 0; padding: 24px; background: #0e1017; color: #f4f1e8; font: 17px/1.5 "Atkinson Hyperlegible", Verdana, sans-serif; }
+    h1 { font: 800 30px/1.1 "Bricolage Grotesque", sans-serif; margin: 0 0 24px; }
+    .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .card { border: 1px solid #2c3042; }
+    .screen { height: 340px; overflow: hidden; position: relative; }
+    .note { padding: 16px; }
+    .note h2 { font: 800 24px/1.1 "Bricolage Grotesque", sans-serif; margin: 0 0 8px; }
+    .note p { margin: 0 0 8px; color: #a9adbd; }
+    .picked { outline: 4px solid #e7c27d; }
+    .tiles { background: #14161f; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 24px; align-content: center; }
+    .tiles span { background: #e7c27d; color: #1b1712; font: 800 52px/1 "Bricolage Grotesque", sans-serif; aspect-ratio: 1; display: grid; place-items: center; border-radius: 6px; }
+    .beam { background: #f4f1e8; color: #14161f; padding: 24px; }
+    .beam b { font: 800 28px/1 "Bricolage Grotesque", sans-serif; display: block; margin-bottom: 12px; }
+    .beam li { list-style: none; border-bottom: 2px solid #14161f; padding: 6px 0; font-size: 20px; }
+    .beam ul { padding: 0; margin: 0; }
+    .sheet { background: #efe6cf; color: #2a241a; padding: 24px; font-family: "Courier New", monospace; }
+    @media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Three directions for Rackside. Picked: Tile poster.</h1>
+  <div class="row">
+    <div class="card picked">
+      <div class="screen tiles" aria-hidden="true"><span>R</span><span>A</span><span>C</span><span>K</span><span>S</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="note"><h2>Tile poster</h2><p>Layout: type poster. The name in drawn maple tiles across the first screen, then the slide.</p><p>Signature: the tiles. Costs: a lot of first screen for a name.</p></div>
+    </div>
+    <div class="card">
+      <div class="screen beam"><b>Division A, round 4</b><ul><li>Table 1: Ines v Marek</li><li>Table 2: Ade v Sol</li><li>Table 3: Ruth v Kofi</li></ul></div>
+      <div class="note"><h2>Projector beam</h2><p>Layout: product stage, the slide full-bleed as the hero.</p><p>Costs: the product with no name; it could be any pairing tool.</p></div>
+    </div>
+    <div class="card">
+      <div class="screen sheet">ROUND 4 ......... DIV A<br>Ines 412 / Marek 388<br>Ade 401 / Sol 377</div>
+      <div class="note"><h2>Score sheet</h2><p>Layout: index on a typed score sheet.</p><p>Costs: it is the paper and monospace document the owner hates (H1).</p></div>
+    </div>
+  </div>
+</body>
+</html>

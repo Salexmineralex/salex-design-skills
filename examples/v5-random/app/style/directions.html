@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Directions — Trailing</title>
+  <style>
+    @font-face { font-family: Overpass; src: url(../fonts/overpass-normal-400-800.woff2) format("woff2"); font-weight: 400 800; }
+    body { margin: 0; padding: 24px; background: #f1e6cc; color: #3b2a1e; font: 17px/1.5 Overpass, Arial, sans-serif; }
+    h1 { font: 800 30px/1.1 Overpass, sans-serif; margin: 0 0 24px; }
+    .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .card { border: 2px solid #d2c3a2; background: #fbf5e6; }
+    .screen { height: 340px; overflow: hidden; position: relative; }
+    .note { padding: 16px; }
+    .note h2 { font: 800 24px/1.1 Overpass, sans-serif; margin: 0 0 8px; }
+    .note p { margin: 0 0 8px; color: #6b5644; }
+    .picked { outline: 4px solid #ff6a13; }
+    .sign img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sign b { position: absolute; left: 20px; bottom: 20px; background: #3b2a1e; color: #f1e6cc; font: 800 44px/1 Overpass, sans-serif; padding: 12px 18px 8px; border: 4px solid #6b5644; }
+    .book { background: #efe4c8; padding: 24px; font-family: "Courier New", monospace; color: #2a241a; }
+    .topo { background: #e9e3c9; }
+    .topo svg { width: 100%; height: 100%; display: block; }
+    @media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Three directions for Trailing. Picked: Trail sign.</h1>
+  <div class="row">
+    <div class="card picked">
+      <div class="screen sign"><img src="../photos/trail-iceland.jpg" alt="A dirt path across a moss and lava plain"><b>TRAILING</b></div>
+      <div class="note"><h2>Trail sign</h2><p>Layout: full-bleed picture. The name on a routed trail sign standing in a real trail photo.</p><p>Costs: the photo has to be good enough to carry the first screen.</p></div>
+    </div>
+    <div class="card">
+      <div class="screen book">SAT 14 JUNE<br>Lower switchbacks, bend 3<br>shortcut, 14 m<br>tag placed</div>
+      <div class="note"><h2>Field notebook</h2><p>Layout: index on a typed notebook page.</p><p>Costs: the paper and monospace document again (H1).</p></div>
+    </div>
+    <div class="card">
+      <div class="screen topo"><svg viewBox="0 0 300 340" aria-hidden="true"><g fill="none" stroke="#b9a77f" stroke-width="2"><path d="M0 60 C80 40 160 90 300 50"/><path d="M0 120 C90 100 170 150 300 110"/><path d="M0 180 C100 160 180 210 300 170"/><path d="M0 240 C90 220 190 270 300 230"/></g><path d="M40 300 L120 230 L80 170 L170 120 L130 60" fill="none" stroke="#3b2a1e" stroke-width="4"/></svg></div>
+      <div class="note"><h2>Topo map</h2><p>Layout: product stage on a contour map.</p><p>Costs: the damage hides under contour lines; nobody sees a cut switchback on a map.</p></div>
+    </div>
+  </div>
+</body>
+</html>

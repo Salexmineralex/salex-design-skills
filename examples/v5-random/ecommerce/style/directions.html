@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Directions — Carbo</title>
+  <style>
+    @font-face { font-family: "Instrument Serif"; src: url(../fonts/instrument-serif-normal-400.woff2) format("woff2"); font-style: normal; }
+    @font-face { font-family: "Instrument Serif"; src: url(../fonts/instrument-serif-italic-400.woff2) format("woff2"); font-style: italic; }
+    @font-face { font-family: Newsreader; src: url(../fonts/newsreader-normal-400-600.woff2) format("woff2"); font-weight: 400 600; }
+    body { margin: 0; padding: 24px; background: #0f0e0c; color: #eee6d4; font: 17px/1.5 Newsreader, Georgia, serif; }
+    h1 { font: 400 32px/1.1 "Instrument Serif", Georgia, serif; margin: 0 0 24px; }
+    .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+    .card { border: 1px solid #3a342d; }
+    .screen { height: 360px; overflow: hidden; position: relative; }
+    .note { padding: 16px; }
+    .note h2 { font: 400 26px/1.1 "Instrument Serif", Georgia, serif; margin: 0 0 8px; }
+    .note p { margin: 0 0 8px; color: #b3a891; }
+    .picked { outline: 4px solid #c9a25a; }
+    /* Dealer's plate */
+    .plate { background: #161412; text-align: center; padding: 20px; }
+    .plate b { display: block; font: 400 64px/1 "Instrument Serif", serif; }
+    .plate img { width: 62%; display: block; margin: 12px auto 0; border: 10px solid #f3f1ec; }
+    /* Reading lamp */
+    .lamp { background: radial-gradient(circle at 70% 30%, #4a3a24 0, #0b0a09 60%); }
+    .lamp img { position: absolute; right: 8%; top: 22%; width: 46%; opacity: .55; }
+    .lamp b { position: absolute; left: 20px; bottom: 20px; font: italic 400 56px/1 "Instrument Serif", serif; }
+    /* Catalogue */
+    .cat { background: #eee6d4; color: #161412; padding: 20px; }
+    .cat b { font: 400 40px/1 "Instrument Serif", serif; display: block; margin-bottom: 12px; }
+    .cat li { border-top: 1px solid #161412; padding: 6px 0; list-style: none; }
+    .cat ul { padding: 0; margin: 0; }
+    @media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Three directions for Carbo. Picked: Dealer's plate.</h1>
+  <div class="row">
+    <div class="card picked">
+      <div class="screen plate"><b>Carbo</b><img src="../photos/old-books-stack.jpg" alt="A stack of four old leather-bound books"></div>
+      <div class="note"><h2>Dealer's plate</h2><p>Layout: product stage. One real volume photographed whole, set as a white catalogue plate on charcoal under the name.</p><p>Signature: the plate. Costs: the photo carries the page; a weak photo is a weak page.</p></div>
+    </div>
+    <div class="card">
+      <div class="screen lamp"><img src="../photos/bookshop-stacks.jpg" alt="Towers of old books in a dim aisle"><b>Carbo</b></div>
+      <div class="note"><h2>Reading lamp</h2><p>Layout: full-bleed picture, a pool of light in the dark.</p><p>Costs: the book sinks into the dark; mood beats the object.</p></div>
+    </div>
+    <div class="card">
+      <div class="screen cat"><b>Carbo: the shelf</b><ul><li>Lamb, Essays of Elia</li><li>Hazlitt, Table-Talk</li><li>Emerson, Essays</li><li>Montaigne, tr. Cotton</li><li>Woolf, The Common Reader</li></ul></div>
+      <div class="note"><h2>Catalogue</h2><p>Layout: index, the list is the page.</p><p>Costs: no picture big enough to see the boards, and it drifts toward the paper document (H1).</p></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "source": "https://random-word-api.herokuapp.com/word?number=9",
+  "fetched": "2026-11-20",
+  "raw": ["echelon", "carbo", "belletrists", "subdepartment", "slides", "scrabblers", "adherable", "dishonorable", "trailing"],
+  "split": "first three ecommerce, next three saas, last three app, in the order the API returned them",
+  "ecommerce": ["echelon", "carbo", "belletrists"],
+  "saas": ["subdepartment", "slides", "scrabblers"],
+  "app": ["adherable", "dishonorable", "trailing"],
+  "notes": {
+    "echelon": "a level in a ranked order; read here as the tiers a press sells in: one book, a set, the shelf",
+    "carbo": "Latin for charcoal or coal; read here as the press's name and its black cloth bindings",
+    "belletrist": "a writer of belles-lettres: essays and literary prose read for their style",
+    "subdepartment": "a division of a department; read here as the divisions of a Scrabble club tournament",
+    "scrabbler": "one who scrabbles; read here as a Scrabble club player",
+    "adherable": "able to be stuck on; read here as the waterproof tag a steward sticks to a trail post",
+    "dishonorable": "read here as the shortcut hikers cut across a switchback, which the app records without naming anyone",
+    "trailing": "following a trail; the app's name"
+  },
+  "taste_file": "examples/v5-random/taste.md, read through SALEX_TASTE by taste.py and validate.sh"
+}
