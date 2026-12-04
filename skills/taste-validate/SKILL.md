@@ -1,6 +1,11 @@
 ---
 name: taste-validate
-description: Measure a built page against objective checks and capture it at 1440 and 375 wide - contrast, type scale, typefaces, line length, touch targets, overflow, spacing, image and text, and whether it matches STYLE.md. No score: objective checks disqualify. A judge on another model can break ties, and people decide. Last step of /taste, or use it alone on any page.
+description: >-
+  Measure a built page against objective checks and capture it at 1440 and 375
+  wide - contrast, type scale, typefaces, line length, touch targets, overflow,
+  spacing, image and text, and whether it matches STYLE.md. No score —
+  objective checks disqualify. A judge on another model can break ties, and
+  people decide. Last step of /taste, or use it alone on any page.
 disable-model-invocation: true
 ---
 
